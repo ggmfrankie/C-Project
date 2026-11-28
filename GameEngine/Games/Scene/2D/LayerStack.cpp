@@ -11,22 +11,22 @@ namespace ggm {
 
     void LayerStack::pushLayer(std::unique_ptr<ILayer> layer) {
         layer->onAttach(mObjects);
-        mLayer.add(std::move(layer));
+        mLayer.push(std::move(layer));
     }
 
-    void LayerStack::updateAll(float dt) {
+    void LayerStack::updateAll(float dt) const {
         for (const auto& layer: mLayer) {
             if (layer->enabled) layer->onUpdate(dt);
         }
     }
 
-    void LayerStack::renderAll(int width, int height) {
+    void LayerStack::renderAll(int width, int height) const {
         for (const auto& layer: mLayer) {
             if (layer->enabled) layer->onRender(width, height);
         }
     }
 
-    void LayerStack::initAll() {
+    void LayerStack::initAll() const {
         for (const auto& layer: mLayer) {
             if (layer->enabled) layer->onInit();
         }

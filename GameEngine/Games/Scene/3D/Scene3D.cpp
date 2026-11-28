@@ -22,7 +22,7 @@ namespace ggm {
         ro.get().scaleTo(scale);
         auto po = mPhysicsHandler.newObject(settings);
 
-        mGameObjects.push(ro, po);
+        mGameObjects.insert(ro, po);
         return mGameObjects.back();
     }
 

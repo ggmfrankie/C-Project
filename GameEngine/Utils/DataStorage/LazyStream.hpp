@@ -24,7 +24,7 @@ namespace ggm {
     concept isConsumerFor = std::invocable<Consumer&, const Type&> && returns<Consumer, void, const Type&>;
 
     template<typename F>
-        struct Filter {
+    struct Filter {
         F fn;
     };
 

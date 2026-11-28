@@ -15,41 +15,41 @@
 namespace ggmTanks {
     using namespace ggm;
 
-    std::vector<Vector2f> generateRandomHeightmap(int width);
+    ArrayList<Vector2f> generateRandomHeightmap(int width);
 
     MeshData2D Terrain::reloadMesh() {
         MeshData2D out {};
 
         out.vertices = mHeightmap;
-        out.vertices.emplace_back(0, mDepth);
+        out.vertices.insert(0, mDepth);
 
         const size_t lastInHeightmap = mHeightmap.size();
 
-        out.indices.push_back(1);
-        out.indices.push_back(0);
-        out.vertices.emplace_back(mHeightmap[0].x, mDepth);
-        out.indices.push_back(out.vertices.size()-1);
+        out.indices.push(1);
+        out.indices.push(0);
+        out.vertices.insert(mHeightmap[0].x, mDepth);
+        out.indices.push(out.vertices.size()-1);
 
         for (int i = 2; i < lastInHeightmap; ++i) {
-            out.indices.push_back(i);
-            out.indices.push_back(i-1);
-            out.vertices.emplace_back(mHeightmap[i-1].x, mDepth);
-            out.indices.push_back(out.vertices.size()-1);
+            out.indices.push(i);
+            out.indices.push(i-1);
+            out.vertices.insert(mHeightmap[i-1].x, mDepth);
+            out.indices.push(out.vertices.size()-1);
 
-            out.indices.push_back(i-1);
-            out.indices.push_back(out.vertices.size()-2);
-            out.indices.push_back(out.vertices.size()-1);
+            out.indices.push(i-1);
+            out.indices.push(out.vertices.size()-2);
+            out.indices.push(out.vertices.size()-1);
         }
 
-        out.indices.push_back(lastInHeightmap-1);
-        out.indices.push_back(out.vertices.size()-1);
-        out.vertices.emplace_back(mHeightmap[lastInHeightmap-1].x, mDepth);
-        out.indices.push_back(out.vertices.size()-1);
+        out.indices.push(lastInHeightmap-1);
+        out.indices.push(out.vertices.size()-1);
+        out.vertices.insert(mHeightmap[lastInHeightmap-1].x, mDepth);
+        out.indices.push(out.vertices.size()-1);
 
         const float maxWidth = mHeightmap.back().x;
 
         for (auto [x, y] : out.vertices) {
-            out.uvs.emplace_back(x/maxWidth, y/mDepth);
+            out.uvs.insert(x/maxWidth, y/mDepth);
         }
 
         return out;
@@ -63,14 +63,14 @@ namespace ggmTanks {
         mMeshDirty(true)
     {}
 
-    std::vector<Vector2f> generateRandomHeightmap(int width) {
-        std::vector<Vector2f> out;
+    ArrayList<Vector2f> generateRandomHeightmap(int width) {
+        ArrayList<Vector2f> out;
         int height = 0;
 
         for (int i = 0; i < width; i += 10) {
             const int offset = ((rand()%20 -10)?:1);
             height += offset;
-            out.emplace_back(i, height);
+            out.insert(i, height);
         }
         return out;
     }

@@ -20,13 +20,13 @@ namespace ggm {
 
     private:
         i64 mId = -1;
-        explicit constexpr Entity(i64 index);
+        explicit Entity(i64 index);
     };
 } // ggm
 
 template<>
 struct std::hash<ggm::Entity> {
     std::size_t operator()(const ggm::Entity& o) const noexcept {
-        return std::hash<int>{}(o.mId);
+        return std::hash<ggm::i64>{}(o.mId);
     }
 };

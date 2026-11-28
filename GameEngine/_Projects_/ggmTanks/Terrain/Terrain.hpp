@@ -15,7 +15,7 @@ namespace ggmTanks {
         static constexpr int WIDTH  = 64;
         static constexpr int HEIGHT = 32;
 
-        std::vector<ggm::Vector2f> mHeightmap;
+        ggm::ArrayList<ggm::Vector2f> mHeightmap;
 
         float mDepth = 0;
         float mWidth = 0;

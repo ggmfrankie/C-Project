@@ -8,21 +8,30 @@
 #include <source_location>
 
 #include "Message.hpp"
+#include "Os/FileIO.hpp"
 
 namespace ggm::Assert {
-    [[noreturn]] void fail(const std::source_location& loc, std::string_view msg);
+    [[noreturn]] constexpr void fail(const std::source_location& loc, std::string_view msg) {
+        std::cerr << std::format(
+                "[ASSERT FAILED]: {}:{} {}\n",
+                FileIO::Path(loc.file_name()).filename().string(),
+                loc.line(),
+                msg
+            );
+        std::exit(-1);
+    }
 
     void openGlLoaded(const std::source_location& loc = std::source_location::current());
 
     template<std::predicate<> Callable>
-    void run(Callable callable, Message&& message = {}, const std::source_location& loc = std::source_location::current()) {
+    constexpr void run(Callable callable, Message&& message = {}, const std::source_location& loc = std::source_location::current()) {
         if (callable()) return;
         fail(loc, std::move(message.data));
     }
 
     template<std::convertible_to<bool> Expression>
         requires (!std::predicate<Expression>)
-    void check(Expression expression, Message&& message = {}, const std::source_location& loc = std::source_location::current()) {
+    constexpr void check(Expression expression, Message&& message = {}, const std::source_location& loc = std::source_location::current()) {
         if (expression) return;
         fail(loc, std::move(message.data));
     }

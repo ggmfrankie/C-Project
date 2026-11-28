@@ -98,7 +98,7 @@ namespace ggm {
             auto slot = getEmptyHashTableSlot(key);
 
             u64 index = mData.size();
-            mData.push(key, value);
+            mData.insert(key, value);
 
             *slot = index;
         }
@@ -172,7 +172,7 @@ namespace ggm {
 
             auto pos = mData.begin() + index;
 
-            mData.remove(pos);
+            mData.eraseSwap(pos);
 
             if (index < mData.size()) {
                 const Key& lastKey = mData[index].key;

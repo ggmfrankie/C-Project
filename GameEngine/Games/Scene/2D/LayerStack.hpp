@@ -12,15 +12,15 @@
 namespace ggm {
 
 class LayerStack {
-    ggm::SparseSet<GameObject2D>& mObjects;
-    ggm::ArrayList<std::unique_ptr<ILayer>, 4> mLayer;
+    SparseSet<GameObject2D>& mObjects;
+    ArrayList<std::unique_ptr<ILayer>> mLayer;
 public:
-    explicit LayerStack(ggm::SparseSet<GameObject2D>& objects);
+    explicit LayerStack(SparseSet<GameObject2D>& objects);
     void pushLayer(std::unique_ptr<ILayer> layer);
 
-    void updateAll(float dt);
-    void renderAll(int width, int height);
-    void initAll();
+    void updateAll(float dt) const;
+    void renderAll(int width, int height) const;
+    void initAll() const;
 };
 
 }

@@ -13,7 +13,7 @@
 
 namespace ggm {
     class Scene3D final : public IScene {
-        ArrayList<GameObject3D, 64> mGameObjects{};
+        ArrayList<GameObject3D> mGameObjects{};
 
         PhysicsHandler3D mPhysicsHandler{};
         Renderer3D mRenderer{};

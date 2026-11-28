@@ -4,6 +4,8 @@
 
 #pragma once
 #include <utility>
+
+#include "DataStorage/ArrayStack.hpp"
 #include "DataStorage/HashMap.hpp"
 #include "DataStorage/StringView.hpp"
 
@@ -39,23 +41,20 @@ namespace ggm {
         template<typename T>
             requires std::is_enum_v<T>
         static consteval auto generateNames() {
-            return [] {
-                std::array<std::optional<std::pair<T, StringView>>, LIMIT_MAX - LIMIT_MIN> matches;
-                u64 index = 0;
+            ArrayStack<std::pair<T, StringView>, LIMIT_MAX - LIMIT_MIN> matches;
 
-                [&]<u64... values>(std::index_sequence<values...>) {
-                    (
-                        [&] {
-                            constexpr i64 val = values + LIMIT_MIN;
+            [&]<u64... values>(std::index_sequence<values...>) {
+                (
+                    [&] {
+                        constexpr i64 val = values + LIMIT_MIN;
 
-                            constexpr std::optional<StringView> value = extractEnumName(getExpression<static_cast<T>(val)>());
+                        constexpr std::optional<StringView> value = extractEnumName(getExpression<static_cast<T>(val)>());
 
-                            if constexpr (value) matches[index++] = std::pair{static_cast<T>(val), *value};
-                        }(), ...
-                    );
-                }(std::make_index_sequence<LIMIT_MAX - LIMIT_MIN>{});
-                return matches;
-            }();
+                        if constexpr (value) matches.insert(static_cast<T>(val), *value);
+                    }(), ...
+                );
+            }(std::make_index_sequence<LIMIT_MAX - LIMIT_MIN>{});
+            return matches;
         }
 
     public:
@@ -66,7 +65,7 @@ namespace ggm {
                 // TODO: use lookup table
                 HashMap<T, StringView> out {16};
                 for (auto& pair : generateNames<T>()) {
-                    if (pair) out.insert(pair->first, pair->second);
+                    out.insert(pair.first, pair.second);
                 }
                 return out;
             }();
@@ -78,6 +77,6 @@ namespace ggm {
 
 template<typename T>
 requires std::is_enum_v<T>
-std::ostream& operator<<(std::ostream& os, T value) {
+std::ostream& operator<<(std::ostream& os, const T value) {
     return os << ggm::Enums::name(value);
 }

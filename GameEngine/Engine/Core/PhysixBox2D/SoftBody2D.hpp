@@ -12,8 +12,8 @@
 
 namespace PhysixBox {
     class SoftBody2D {
-        ggm::ArrayList<PointMass, 16> mPoints{};
-        ggm::ArrayList<Spring, 16> mSprings{};
+        ggm::ArrayList<PointMass> mPoints{};
+        ggm::ArrayList<Spring> mSprings{};
 
     public:
         SoftBody2D(const std::vector<PointMass>& points, const std::vector<Spring>& springs);
@@ -22,20 +22,20 @@ namespace PhysixBox {
 
         template<typename... Args>
         void addPoint(Args&&... args) {
-            mPoints.push(std::forward<Args>(args)...);
+            mPoints.insert(std::forward<Args>(args)...);
         }
 
         template<typename... Args>
         void addSpring(Args&&... args) {
-            mSprings.push(std::forward<Args>(args)...);
+            mSprings.insert(std::forward<Args>(args)...);
         }
 
         void update(float dt);
         PointMass& getPointMass(ggm::u64 index);
 
-        std::vector<ggm::Vector2f> getPositions();
+        ggm::ArrayList<ggm::Vector2f> getPositions() const;
 
-        ggm::ArrayList<PointMass, 16>& getPoints();
-        [[nodiscard]] const ggm::ArrayList<PointMass, 16>& getPoints() const;
+        ggm::ArrayList<PointMass>& getPoints();
+        [[nodiscard]] const ggm::ArrayList<PointMass>& getPoints() const;
     };
 }

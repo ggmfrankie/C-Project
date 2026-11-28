@@ -9,7 +9,7 @@
 
 namespace ggm {
     struct SimpleCollider {
-        std::vector<Vector2f> spline;
+        ArrayList<Vector2f> spline;
         Vector2f pos;
     };
 }

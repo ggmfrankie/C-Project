@@ -21,7 +21,7 @@ namespace ggm {
 
             template<typename U>
             void append(U&& thing) {
-                mData.add(std::forward<U>(thing));
+                mData.push(std::forward<U>(thing));
             }
 
             Stream<S> toStream() {
@@ -36,7 +36,7 @@ namespace ggm {
         requires (!std::same_as<std::remove_cvref_t<R>, Stream>) && std::constructible_from<T, std::ranges::range_reference_t<R>>
         explicit Stream(R&& range) {
             for (auto&& v : range) {
-                mData.add(T(std::forward<decltype(v)>(v)));
+                mData.push(T(std::forward<decltype(v)>(v)));
             }
         }
 

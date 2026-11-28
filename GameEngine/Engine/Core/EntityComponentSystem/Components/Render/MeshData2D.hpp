@@ -3,14 +3,14 @@
 //
 
 #pragma once
-#include <vector>
+#include "Utils/DataStorage/ArrayList.hpp"
 
 #include "Math/Vector.hpp"
 
 namespace ggm {
     struct MeshData2D {
-        std::vector<Vector2f> vertices;
-        std::vector<Vector2f> uvs;
-        std::vector<int> indices;
+        ArrayList<Vector2f> vertices;
+        ArrayList<Vector2f> uvs;
+        ArrayList<int> indices;
     };
 }

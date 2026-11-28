@@ -37,7 +37,8 @@ namespace ggm {
     class ComponentRegistry {
         using ComponentTypeList = CleanTypeSet<Components...>;
 
-        using ComponentVec = std::variant<std::vector<std::remove_cvref_t<Components>>...>;
+        //using ComponentVec = std::variant<std::vector<std::remove_cvref_t<Components>>...>;
+        using ComponentVec = std::variant<ArrayList<std::remove_cvref_t<Components>>...>;
         using ComponentId = i16;
 
         using TypeMapping = std::array<ComponentId, ComponentTypeList::size>;
@@ -162,8 +163,8 @@ namespace ggm {
 
             TypeMapping mMappings;
             TypeSignature mSignature;
-            std::vector<ComponentVec> mComponents;
-            std::vector<Entity> mEntities;
+            ArrayList<ComponentVec> mComponents;
+            ArrayList<Entity> mEntities;
 
             HashMap<decltype(std::declval<Entity>().id()), size_t> mEntityMappings;
 
@@ -173,7 +174,7 @@ namespace ggm {
                 std::ranges::fill(mMappings, EMPTY_MAPPING);
             }
 
-            [[nodiscard]] std::vector<ComponentVec>& getComponents() {
+            [[nodiscard]] ArrayList<ComponentVec>& getComponents() {
                 return mComponents;
             }
 
@@ -191,7 +192,7 @@ namespace ggm {
                 return mEntityMappings;
             }
 
-            [[nodiscard]] std::vector<Entity>& getEntities() {
+            [[nodiscard]] ArrayList<Entity>& getEntities() {
                 return mEntities;
             }
 
@@ -211,11 +212,11 @@ namespace ggm {
                 Archetype out {};
 
                 auto& components = out.getComponents();
-                components.reserve(sizeof...(UsedComponents));
+                //components.reserve(sizeof...(UsedComponents));
 
                 // Add all the needed vectors that are required for this archetype
-                (components.emplace_back(
-                    std::in_place_type<std::vector<std::remove_cvref_t<UsedComponents>>>
+                (components.insert(
+                    std::in_place_type<ArrayList<std::remove_cvref_t<UsedComponents>>>
                 ), ...);
 
                 // Adjust the mappings
@@ -230,14 +231,13 @@ namespace ggm {
             static Archetype New(TypeSignature& signature) {
                 Archetype out {};
                 auto& components = out.getComponents();
-                components.reserve(signature.size());
 
                 [&]<std::size_t... Is>(std::index_sequence<Is...>) {
                     (
                         [&] {
                             if (signature[Is]) {
                                 using T = std::tuple_element_t<Is, std::tuple<Components...>>;
-                                components.emplace_back(std::in_place_type<std::vector<T>>);
+                                components.insert(std::in_place_type<ArrayList<T>>);
                             }
                         }(),
                         ...
@@ -253,8 +253,8 @@ namespace ggm {
             }
 
             template<typename UsedComponent>
-            std::vector<UsedComponent>& getComponentVector() {
-                return std::get<std::vector<std::remove_cvref_t<UsedComponent>>>(mComponents[mMappings[ComponentIndex<UsedComponent>]]);
+            ArrayList<UsedComponent>& getComponentVector() {
+                return std::get<ArrayList<std::remove_cvref_t<UsedComponent>>>(mComponents[mMappings[ComponentIndex<UsedComponent>]]);
             }
 
             ComponentVec& getComponentVector(ComponentId id) {
@@ -279,9 +279,9 @@ namespace ggm {
                 requires (ContainsType<UsedComponents, Components...> && ...)
             void add(Entity entity, UsedComponents&&... args) {
                 mEntityMappings.insert(entity.id(), mEntities.size());
-                mEntities.push_back(entity);
+                mEntities.push(entity);
 
-                (getComponentVector<std::remove_cvref_t<UsedComponents>>().emplace_back(
+                (getComponentVector<std::remove_cvref_t<UsedComponents>>().insert(
                     std::forward<UsedComponents>(args)), ...);
             }
 
@@ -304,11 +304,11 @@ namespace ggm {
                         if (index != lastIndex) {
                             sourceVector[index] = std::move(sourceVector.back());
                         }
-                        sourceVector.pop_back();
+                        sourceVector.pop();
                     }, component);
                 }
 
-                mEntities.pop_back();
+                mEntities.pop();
                 mEntityMappings.remove(e.id());
             }
 
@@ -327,7 +327,7 @@ namespace ggm {
             }
 
             bool isEmpty() const {
-                return  mEntities.empty();
+                return  mEntities.isEmpty();
             }
 
             std::optional<size_t> getIndex(const Entity& entity) {
@@ -417,12 +417,12 @@ namespace ggm {
 
                 if (signatures.transferable[i]) {
                     // Transfer the component from the sourceVector to the destinationVector
-                    std::visit([&]<typename Vector>(Vector& sourceVector) {
-                        using T = Vector::value_type;
+                    std::visit([&]<typename Data>(Data& sourceVector) {
+                        using T = Data::value_type;
 
-                        std::vector<T>& destinationVector = destinationArchetype.template getComponentVector<T>();
+                        ArrayList<T>& destinationVector = destinationArchetype.template getComponentVector<T>();
 
-                        destinationVector.push_back(
+                        destinationVector.push(
                             std::move(sourceVector[changedEntityIndex])
                         );
 
@@ -436,7 +436,7 @@ namespace ggm {
                             if (ComponentIndex<T> != i) return false;
 
                             auto& destinationVector = destinationArchetype.template getComponentVector<T>();
-                            destinationVector.emplace_back(std::move(std::get<Is>(addedComponents)));
+                            destinationVector.push(std::move(std::get<Is>(addedComponents)));
 
                             return true;
                         }.template operator()<Is>() || ...
@@ -450,7 +450,7 @@ namespace ggm {
                 auto& destinationEntities = destinationArchetype.getEntities();
 
                 destinationMappings.insert(entity.id(), destinationEntities.size());
-                destinationEntities.push_back(entity);
+                destinationEntities.push(entity);
             }
 
             // Removing of the components from the sourceVector
@@ -485,9 +485,9 @@ namespace ggm {
         template<typename... Whitelist, typename... Blacklist>
             requires (ContainsType<Whitelist, Components...> && ...) && (ContainsType<Blacklist, Components...> && ...)
         auto& getEntities(All<Whitelist...>, Not<Blacklist...> = {}) {
-            using ComponentBatch = std::tuple<std::size_t, std::vector<Entity>&, std::vector<Whitelist>&...>;
+            using ComponentBatch = std::tuple<std::size_t, ArrayList<Entity>&, ArrayList<Whitelist>&...>;
 
-            static std::vector<ComponentBatch> batches {};
+            static ArrayList<ComponentBatch> batches {};
             batches.clear();
 
             for (auto& archetype : mArchetypes) {
@@ -497,7 +497,7 @@ namespace ggm {
                     if (archetype.has(Any<Blacklist...>{})) continue;
                 }
 
-                batches.emplace_back(
+                batches.insert(
                     archetype.getEntityCount(),
                     archetype.getEntities(),
                     archetype.template getComponentVector<Whitelist>()...
@@ -510,10 +510,9 @@ namespace ggm {
         template<typename... Whitelist, typename... Blacklist>
             requires (ContainsType<Whitelist, Components...> && ...) && (ContainsType<Blacklist, Components...> && ...)
         auto popEntities(All<Whitelist...>, Not<Blacklist...> = {}) {
-            using ComponentBatch = std::tuple<std::size_t, std::vector<Entity>, std::vector<Whitelist>...>;
+            using ComponentBatch = std::tuple<std::size_t, ArrayList<Entity>, ArrayList<Whitelist>...>;
 
-            std::vector<ComponentBatch> batches {};
-            batches.reserve(16);
+            ArrayList<ComponentBatch> batches {16};
 
             for (auto& archetype : mArchetypes) {
                 if (!archetype.has(All<Whitelist...>{})) continue;
@@ -524,7 +523,7 @@ namespace ggm {
 
                 if (archetype.isEmpty()) continue;
 
-                batches.emplace_back(
+                batches.insert(
                     archetype.getEntityCount(),
                     std::move(archetype.getEntities()),
                     std::move(archetype.template getComponentVector<Whitelist>())...

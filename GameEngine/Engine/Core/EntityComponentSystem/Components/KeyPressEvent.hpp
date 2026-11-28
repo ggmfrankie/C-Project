@@ -4,13 +4,14 @@
 
 #pragma once
 #include "Engine/Core/EntityComponentSystem/Systems/IO/Keys.hpp"
+#include "Utils/Meta/Enums.hpp"
 
 namespace ggm {
     struct KeyPressEvent {
         Key key;
 
         friend std::ostream& operator<<(std::ostream& os, const KeyPressEvent& event) {
-            return os << toString(event.key);
+            return os << Enums::name(event.key);
         }
     };
 }

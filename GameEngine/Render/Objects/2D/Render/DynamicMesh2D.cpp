@@ -10,8 +10,8 @@
 namespace ggm {
     using namespace ggm;
 
-    DynamicMesh2D::DynamicMesh2D(const std::vector<Vector2f>& pos) :
-        mVertices(pos)
+    DynamicMesh2D::DynamicMesh2D(std::span<const Vector2f> pos) :
+        mVertices(pos.begin(), pos.end())
     {}
 
     DynamicMesh2D::~DynamicMesh2D() = default;
@@ -50,7 +50,7 @@ namespace ggm {
         glBindVertexArray(0);
     }
 
-    void DynamicMesh2D::update(const std::vector<Vector2f>& newVerts) const {
+    void DynamicMesh2D::update(std::span<const Vector2f> newVerts) const {
         assert(newVerts.size() == mNumVerts);
         glBindBuffer(GL_ARRAY_BUFFER, mVBOs[0]);
         glBufferSubData(

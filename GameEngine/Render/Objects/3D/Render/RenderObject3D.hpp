@@ -24,31 +24,31 @@ namespace ggm {
         void render() const;
 
         void rotateBy(float pitch, float yaw, float roll);
-        void rotateTo(const ggm::Quaternion &rot);
+        void rotateTo(const Quaternion &rot);
 
         void moveBy(float dx, float dy, float dz);
         void moveTo(float x, float y, float z);
-        void moveTo(const ggm::Vector3f &pos);
+        void moveTo(const Vector3f &pos);
 
         void scaleTo(float scale);
 
-        const ggm::Matrix4f& getModelMatrix();
+        const Matrix4f& getModelMatrix();
 
         static RenderObject3D getDummyObject();
 
         RenderObject3D & operator=(RenderObject3D&& other) noexcept;
 
     protected:
-        ggm::i64 mUuid{};
-        ggm::Vector3f mPosition{0,0,0};
-        ggm::Quaternion mRotation = ggm::Quaternion::Identity();
+        i64 mUuid{};
+        Vector3f mPosition{0,0,0};
+        Quaternion mRotation = Quaternion::Identity();
         bool mDirty = true;
 
     private:
         bool mInitialized = false;
         float mScale = 1.0f;
 
-        ggm::Matrix4f mModel = ggm::Matrix4f::Identity();
-        ggm::ArrayList<Mesh3D, 1> mMeshes{};
+        Matrix4f mModel = Matrix4f::Identity();
+        ArrayList<Mesh3D> mMeshes{};
     };
 } // Core

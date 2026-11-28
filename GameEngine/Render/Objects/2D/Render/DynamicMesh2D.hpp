@@ -8,6 +8,7 @@
 
 #include "Utils/Math/Vector.hpp"
 #include <vector>
+#include <span>
 
 #include "Render/Objects/3D/Render/Texture3D.hpp"
 
@@ -25,13 +26,13 @@ namespace ggm {
 
         std::array<GLuint, 2> mVBOs{};
     public:
-        explicit DynamicMesh2D(const std::vector<ggm::Vector2f>& pos);
+        explicit DynamicMesh2D(std::span<const Vector2f> pos);
         ~DynamicMesh2D();
 
         void init();
         void render() const;
 
-        void update(const std::vector<ggm::Vector2f> &newVerts) const;
+        void update(std::span<const Vector2f> newVerts) const;
 
         struct VBOHandles {
             GLuint vao;

@@ -13,10 +13,10 @@ namespace ggm {
     namespace fs = std::filesystem;
 
     RenderObject3D::RenderObject3D(const fs::path& objFile) {
-        static ggm::i64 id = 0;
+        static i64 id = 0;
         OBJLoader::OBJObject obj(objFile);
         obj.load();
-        mMeshes.add(obj.getMesh());
+        mMeshes.push(obj.getMesh());
         mUuid = id++;
     }
 
@@ -71,17 +71,17 @@ namespace ggm {
 
     void RenderObject3D::rotateBy(const float pitch, const float yaw, const float roll) {
 
-        const float p = ggm::toRad(pitch);
-        const float y = ggm::toRad(yaw);
-        const float r = ggm::toRad(roll);
+        const float p = toRad(pitch);
+        const float y = toRad(yaw);
+        const float r = toRad(roll);
 
-        const auto dq = ggm::Quaternion::fromEuler(p, y, r);
+        const auto dq = Quaternion::fromEuler(p, y, r);
         mRotation = (mRotation * dq).normalized();
 
         mDirty = true;
     }
 
-    void RenderObject3D::rotateTo(const ggm::Quaternion& rot) {
+    void RenderObject3D::rotateTo(const Quaternion& rot) {
         mRotation = rot;
         mDirty = true;
     }
@@ -100,7 +100,7 @@ namespace ggm {
         mDirty = true;
     }
 
-    void RenderObject3D::moveTo(const ggm::Vector3f& pos) {
+    void RenderObject3D::moveTo(const Vector3f& pos) {
         mPosition = pos;
         mDirty = true;
     }
@@ -112,7 +112,7 @@ namespace ggm {
     RenderObject3D
     RenderObject3D::getDummyObject() {
         RenderObject3D dummy{};
-        dummy.mMeshes.add(Mesh3D::getDummyMesh());
+        dummy.mMeshes.push(Mesh3D::getDummyMesh());
         return dummy;
     }
 

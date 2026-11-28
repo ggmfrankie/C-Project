@@ -11,147 +11,135 @@
 #include <new>
 #include <cstddef>
 #include <utility>
+#include <span>
 
 #include "../ggmdef.hpp"
+#include "Debug/Assert.hpp"
+#include "Debug/Exception.hpp"
 
 namespace ggm {
-    template <typename T, u64 InlineCapacity = 0>
+    template<typename T>
     class ArrayList {
-    public:
-        constexpr explicit ArrayList(u64 capacity = InlineCapacity) noexcept
-        {
-            if constexpr (InlineCapacity == 0) {
-                mData = static_cast<T *>(operator new(capacity * sizeof(T)));
-                mCapacity = capacity;
-                mIsHeap = true;
-            } else {
-                if (capacity <= InlineCapacity) {
-                    mData = inlinePtr();
-                    mCapacity = InlineCapacity;
-                    mIsHeap = false;
-                } else {
-                    mData = static_cast<T *>(operator new(capacity * sizeof(T)));
-                    mCapacity = capacity;
-                    mIsHeap = true;
-                }
-            }
-            mSize = 0;
+        T* mData = nullptr;
+        u64 mSize = 0;
+        u64 mCapacity = 0;
+
+        static constexpr T* allocate(u64 capacity) {
+            return static_cast<T*>(operator new(capacity * sizeof(T), std::align_val_t{alignof(T)}));
         }
 
-        constexpr ArrayList(u64 capacity, const T& value) noexcept :
+        static constexpr void deallocate(T* ptr) {
+            if (ptr) operator delete(ptr, std::align_val_t{alignof(T)});
+        }
+
+        constexpr void resize(u64 capacity) noexcept {
+            T* oldData = mData;
+            mData = allocate(capacity);
+            mCapacity = capacity;
+
+            if constexpr (std::is_trivially_copyable_v<T>) {
+                std::memcpy(mData, oldData, mSize * sizeof(T));
+            } else {
+                std::uninitialized_move_n(oldData, mSize, mData);
+                std::destroy_n(oldData, mSize);
+            }
+
+            deallocate(oldData);
+        }
+
+    public:
+
+        using value_type = T;
+        using reference  = T&;
+        using pointer    = T*;
+        using iterator   = T*;
+
+        constexpr ArrayList() = default;
+
+        constexpr explicit ArrayList(u64 capacity) :
+            mData(allocate(capacity)),
+            mCapacity(capacity)
+        {}
+
+        constexpr ArrayList(ArrayList&& other) noexcept :
+            mData(std::exchange(other.mData, nullptr)),
+            mSize(std::exchange(other.mSize, 0)),
+            mCapacity(std::exchange(other.mCapacity, 0))
+        {}
+
+        constexpr ArrayList(const ArrayList& other) :
+            mData([&] {
+               T* newData = allocate(other.mCapacity);
+                if constexpr (std::is_trivially_copyable_v<T>) {
+                    std::memcpy(newData, other.mData, other.mSize * sizeof(T));
+                } else {
+                    std::uninitialized_copy_n(other.mData, other.mSize, newData);
+                }
+                return newData;
+            }()),
+            mSize(other.mSize),
+            mCapacity(other.mCapacity)
+        {}
+
+        constexpr ArrayList(u64 capacity, const T& value) :
             ArrayList(capacity)
         {
             std::uninitialized_fill_n(mData, capacity, value);
             mSize = capacity;
         }
 
-        constexpr ArrayList(ArrayList&& other) noexcept {
-            if constexpr (InlineCapacity == 0) {
-                mData = std::exchange(other.mData, nullptr);
-                mSize = std::exchange(other.mSize, 0);
-                mCapacity = std::exchange(other.mCapacity, 0);
+        constexpr ArrayList& operator=(const ArrayList& other) {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
 
-            } else {
-                if (other.mIsHeap) {
-                    mData = other.mData;
-                } else {
-                    mData = inlinePtr();
+            deallocate(mData);
+            mData = allocate(other.mCapacity);
 
-                    std::uninitialized_move_n(other.mData, other.mSize, mData);
-                    std::destroy_n(other.mData, other.mSize);
-                }
+            std::uninitialized_copy_n(other.mData, other.mSize, mData);
 
-                mIsHeap = std::exchange(other.mIsHeap, false);
-                mCapacity = std::exchange(other.mCapacity, InlineCapacity);
-                mSize = std::exchange(other.mSize, 0);
+            mSize = other.mSize;
+            mCapacity = other.mCapacity;
 
-                other.mData = other.inlinePtr();
-            }
-        }
-
-        constexpr ArrayList(const ArrayList& other) noexcept {
-            if constexpr (InlineCapacity == 0) {
-                mData = static_cast<T*>(operator new(other.mCapacity * sizeof(T)));
-
-                std::uninitialized_copy_n(other.mData, other.mSize, mData);
-
-                mCapacity = other.mCapacity;
-                mSize = other.mSize;
-            } else {
-                if (other.mIsHeap) {
-                    mData = static_cast<T*>(operator new(other.mCapacity * sizeof(T)));
-                } else {
-                    mData = inlinePtr();
-                }
-                mCapacity = other.mCapacity;
-                mIsHeap = other.mIsHeap;
-
-                std::uninitialized_copy_n(other.mData, other.mSize, mData);
-                mSize = other.mSize;
-            }
-        }
-
-        constexpr ~ArrayList() noexcept {
-            std::destroy_n(mData, mSize);
-            if constexpr (InlineCapacity == 0) {
-                operator delete(mData);
-            } else {
-                if (mIsHeap) operator delete(mData);
-            }
-        }
-
-        constexpr ArrayList& operator=(ArrayList&& other) noexcept {
-            if (this == &other) return *this;
-
-            std::destroy_n(mData, mSize);
-
-            if constexpr (InlineCapacity == 0) {
-                operator delete(mData);
-                mData = std::exchange(other.mData, nullptr);
-                mSize = std::exchange(other.mSize, 0);
-                mCapacity = std::exchange(other.mCapacity, 0);
-            } else {
-                if (mIsHeap) operator delete(mData);
-
-                mIsHeap = std::exchange(other.mIsHeap, false);
-
-                if (mIsHeap) {
-                    mData = other.mData;
-                } else {
-                    mData = inlinePtr();
-                    std::uninitialized_move_n(other.mData, other.mSize, mData);
-                    std::destroy_n(other.mData, other.mSize);
-                }
-
-                mCapacity = std::exchange(other.mCapacity, InlineCapacity);
-                mSize = std::exchange(other.mSize, 0);
-
-                other.mData = other.inlinePtr();
-            }
             return *this;
         }
 
-        constexpr T& add(const T& thing) {
-            if (mCapacity <= mSize) grow(mCapacity*2+1);
-            T* ptr = std::construct_at(&mData[mSize], thing);
-            ++mSize;
-            return *ptr;
+        constexpr ArrayList& operator=(ArrayList&& other) noexcept {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
+
+            deallocate(mData);
+            mData = std::exchange(other.mData, nullptr);
+            mSize = std::exchange(other.mSize, 0);
+            mCapacity = std::exchange(other.mCapacity, 0);
+
+            return *this;
         }
 
-        constexpr T& add(T&& thing) {
-            if (mCapacity <= mSize) grow(mCapacity*2+1);
-            T* ptr = std::construct_at(&mData[mSize], std::move(thing));
+        constexpr ~ArrayList() {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
+            deallocate(mData);
+        }
+
+        // Insertions
+
+        constexpr void push(const T& thing) {
+            if (mSize == mCapacity) resize((mCapacity ?: 8) * 2);
+            std::construct_at(mData + mSize, thing);
             ++mSize;
-            return *ptr;
+        }
+
+        constexpr void push(T&& thing) {
+            if (mSize == mCapacity) resize((mCapacity ?: 8) * 2);
+            std::construct_at(mData + mSize, std::move(thing));
+            ++mSize;
         }
 
         template<typename... Args>
-        constexpr T& push(Args&&... args) {
-            if (mSize == mCapacity) grow(mCapacity*2+1);
-            T* ptr = std::construct_at(&mData[mSize], std::forward<Args>(args)...);
+        constexpr void insert(Args&&... args) {
+            if (mSize == mCapacity) resize((mCapacity ?: 8) * 2);
+            std::construct_at(&mData[mSize], std::forward<Args>(args)...);
             ++mSize;
-            return *ptr;
         }
+
+        // Accessors
 
         template<typename Self>
         constexpr auto& front(this Self&& self) {
@@ -163,54 +151,24 @@ namespace ggm {
             return self.mData[self.mSize - 1];
         }
 
-        constexpr void growTo(u64 capacity) {
-            if (capacity <= mCapacity) return;
-            grow(capacity);
-        }
-
-        constexpr void growTo(u64 capacity, const T& value) {
-            growTo(capacity);
-            for (u64 i = mSize; i < capacity; ++i) {
-                std::construct_at(mData + i, value);
-            }
-            mSize = capacity;
-        }
-
-        template<typename Self>
-        constexpr auto& operator[](this Self&& self, u64 index) noexcept {
-            assert(index < self.mCapacity);
-            return self.mData[index];
-        }
-
-        template<typename Self>
-        constexpr auto& get(this Self&& self, u64 index) {
-            if (index >= self.mSize) throw std::out_of_range("Index out of bounds in ArrayList");
-            return self.mData[index];
-        }
-
-        constexpr void clear() noexcept {
-            std::destroy_n(mData, mSize);
-            mSize = 0;
-        }
-
-        constexpr void fit() {
-            if (!mIsHeap || mSize == mCapacity) return;
-
-            T* oldData = mData;
-            mData = static_cast<T*>(operator new(mSize * sizeof(T)));
-            mCapacity = mSize;
-
-            std::uninitialized_move_n(oldData, mSize, mData);
-            std::destroy_n(oldData, mSize);
-            operator delete(oldData);
-        }
-
         template<typename Self>
         constexpr auto* data(this Self&& self) noexcept {
             return self.mData;
         }
 
-        [[nodiscard]] constexpr bool empty() const noexcept {
+        template<typename Self>
+        constexpr auto& operator[](this Self&& self, u64 index) noexcept {
+            Assert::check(index < self.mCapacity);
+            return self.mData[index];
+        }
+
+        template<typename Self>
+        constexpr auto& get(this Self&& self, u64 index) {
+            if (index >= self.mSize) throw Exception({"Index [{}] out of bounds in InlineArrayList", index});
+            return self.mData[index];
+        }
+
+        [[nodiscard]] constexpr bool isEmpty() const noexcept {
             return mSize == 0;
         }
 
@@ -222,117 +180,61 @@ namespace ggm {
             return mCapacity;
         }
 
-    private:
-        bool mIsHeap = false;
-        T* mData = nullptr;
-        u64 mSize = 0;
-        u64 mCapacity = 0;
-        alignas(T) std::byte _inlineRaw_[sizeof(T) * InlineCapacity]{};
+        // Operations
 
-        constexpr void grow(u64 capacity) noexcept {
-            T* oldData = mData;
-            mCapacity = capacity;
-            mData = static_cast<T *>(operator new(mCapacity * sizeof(T)));
-
-            std::uninitialized_move_n(oldData, mSize, mData);
-            std::destroy_n(oldData, mSize);
-
-            if constexpr (InlineCapacity == 0) {
-                operator delete(oldData);
-            } else {
-                if (mIsHeap) {
-                    operator delete(oldData);
-                }
-                mIsHeap = true;
-            }
+        constexpr void clear() {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
+            mSize = 0;
         }
 
-        constexpr T* inlinePtr() noexcept {
-            static_assert(InlineCapacity > 0);
-            return std::launder(reinterpret_cast<T*>(_inlineRaw_));
-        }
-
-    public:
-        using Iterator = T*;
-        using CIterator = const T*;
-
-        constexpr Iterator begin() noexcept {return mData;}
-        constexpr Iterator end() noexcept {return mData + mSize;}
-
-        constexpr CIterator begin() const noexcept {return mData;}
-        constexpr CIterator end() const noexcept {return mData + mSize;}
-
-        constexpr CIterator cbegin() noexcept {return mData;}
-        constexpr CIterator cend() noexcept {return mData + mSize;}
-
-        using RIterator = std::reverse_iterator<Iterator>;
-        using CRIterator = std::reverse_iterator<CIterator>;
-
-        constexpr RIterator rbegin() noexcept { return RIterator(end()); }
-        constexpr RIterator rend()   noexcept { return RIterator(begin()); }
-
-        constexpr CRIterator rbegin() const noexcept { return CRIterator(end()); }
-        constexpr CRIterator rend()   const noexcept { return CRIterator(begin()); }
-
-        constexpr CRIterator crbegin() const noexcept { return CRIterator(end()); }
-        constexpr CRIterator crend()   const noexcept { return CRIterator(begin()); }
-
-        constexpr Iterator remove(Iterator first, Iterator last) {
-            if (first == last) return first;
-            auto newEnd = end() - (last - first);
-
-            std::move(newEnd, end(), first);
-
-            for (auto curr = newEnd; curr != end(); ++curr) {
-                std::destroy_at(&(*curr));
-            }
-            mSize -= last-first;
-
-            return first;
-        }
-
-        constexpr Iterator remove(Iterator pos) {
+        constexpr void pop() {
             auto last = end()-1;
-
-            if (pos == last) {
-                std::destroy_at(&(*last));
-                --mSize;
-                return end();
-            }
-
-            *pos = std::move(*last);
-            std::destroy_at(&*last);
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_at(last);
             --mSize;
-            return pos;
         }
 
-        constexpr Iterator erase(Iterator first, Iterator last) {
-            if (first == last) return first;
-
-            std::move(last, end(), first);
-            auto newEnd = end()- (last - first);
-
-            for (auto curr = newEnd; curr != end(); ++curr) {
-                std::destroy_at(&(*curr));
-            }
-            mSize -= last-first;
-
-            return first;
-        }
-
-        constexpr Iterator erase(Iterator pos) {
+        constexpr void eraseSwap(iterator it) noexcept {
+            Assert::check(end() > it);
             auto last = end()-1;
+            if (it == last) return pop();
 
-            if (pos == last) {
-                std::destroy_at(&(*last));
-                --mSize;
-                return end();
-            }
-
-            std::move(pos+1, end(), pos);
-            std::destroy_at(&*last);
+            *it = std::move(*last);
+            std::destroy_at(last);
             --mSize;
-            return pos;
+        }
+
+        constexpr void eraseSwap(u64 index) noexcept {
+            eraseSwap(begin() + index);
+        }
+
+        constexpr operator std::span<T>() {
+            return {mData, mSize};
+        }
+
+        constexpr operator std::span<const T>() const {
+            return {mData, mSize};
+        }
+
+        constexpr void growTo(u64 capacity) {
+            Assert::check(mCapacity < capacity);
+            resize(capacity);
+        }
+
+        constexpr void growTo(u64 capacity, const T& value) {
+            growTo(capacity);
+            std::uninitialized_fill_n(mData + mSize, capacity - mSize, value);
+            mSize = capacity;
+        }
+
+        // Iterators
+        template<typename Self>
+        constexpr auto begin(this Self&& self) {
+            return self.mData;
+        }
+
+        template<typename Self>
+        constexpr auto end(this Self&& self) {
+            return self.mData + self.mSize;
         }
     };
 } // ggm

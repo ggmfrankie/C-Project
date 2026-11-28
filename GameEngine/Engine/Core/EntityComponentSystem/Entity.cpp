@@ -18,7 +18,7 @@ namespace ggm {
         mId([] {static i64 generator = 0; return generator++;}())
     {}
 
-    constexpr Entity::Entity(i64 index):
+    Entity::Entity(i64 index):
         mId(index)
     {}
 

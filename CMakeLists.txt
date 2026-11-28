@@ -177,6 +177,10 @@ add_executable(C-Project
         GameEngine/Engine/Core/EntityComponentSystem/EventHandler.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Systems/IO/Keys.hpp
         GameEngine/Utils/Meta/Enums.hpp
+        GameEngine/Utils/DataStorage/InlineArrayList.hpp
+        GameEngine/Utils/DataStorage/ArrayStack.hpp
+        GameEngine/Utils/Memory/Memory.cpp
+        GameEngine/Utils/Memory/Memory.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

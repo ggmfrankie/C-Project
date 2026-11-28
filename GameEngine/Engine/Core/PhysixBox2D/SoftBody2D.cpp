@@ -11,17 +11,17 @@ namespace PhysixBox {
 
     SoftBody2D::SoftBody2D(const std::vector<PointMass>& points, const std::vector<Spring>& springs) {
         for (auto& point : points) {
-            mPoints.add(point);
+            mPoints.push(point);
         }
 
         for (auto& spring : springs) {
-            mSprings.add(spring);
+            mSprings.push(spring);
         }
     }
 
     SoftBody2D::SoftBody2D(const std::vector<PointMass>& points) {
         for (auto& point : points) {
-            mPoints.add(point);
+            mPoints.push(point);
         }
     }
 
@@ -72,21 +72,20 @@ namespace PhysixBox {
         return mPoints[index];
     }
 
-    std::vector<Vector2f> SoftBody2D::getPositions() {
-        std::vector<Vector2f> points{};
-        points.reserve(16);
+    ArrayList<Vector2f> SoftBody2D::getPositions() const {
+        ArrayList<Vector2f> points {16};
 
         for (auto& pm : mPoints) {
-            points.push_back(pm.pos);
+            points.push(pm.pos);
         }
         return points;
     }
 
-    ArrayList<PointMass, 16>& SoftBody2D::getPoints() {
+    ArrayList<PointMass>& SoftBody2D::getPoints() {
         return mPoints;
     }
 
-    const ArrayList<PointMass, 16>& SoftBody2D::getPoints() const {
+    const ArrayList<PointMass>& SoftBody2D::getPoints() const {
         return mPoints;
     }
 }

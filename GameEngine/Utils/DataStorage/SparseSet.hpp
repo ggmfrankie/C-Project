@@ -22,7 +22,7 @@ namespace ggm {
                 mIndices.growTo(mData.capacity());
 
                 auto idx = mData.size()-1;
-                mIndices.add(idx);
+                mIndices.push(idx);
                 //mReverseIndices[idx] = mData.size()-1;
             }
             return mIndices.size()-1;
@@ -48,7 +48,7 @@ namespace ggm {
 
         template<typename... Args>
         u64 push(Args&&... args) {
-            mData.push(std::forward<Args>(args)...);
+            mData.insert(std::forward<Args>(args)...);
             return updateIndices();
         }
 
