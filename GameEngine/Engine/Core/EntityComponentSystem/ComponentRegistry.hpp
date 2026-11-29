@@ -354,26 +354,6 @@ namespace ggm {
             throw Exception({"Entity with id: {} not found", entity.id()});
         }
 
-    public:
-        template<typename... UsedComponents>
-            requires (ContainsType<UsedComponents, Components...> && ...)
-        void createEntity(Entity entity, UsedComponents&&... args) {
-            // Use static initialization to create a new archetype or use old one if archetype already exists
-            static int index = -1;
-            if (index == -1) {
-                mArchetypes.push_back(Archetype::template New<std::remove_cvref_t<UsedComponents>...>());
-                index = mArchetypes.size()-1;
-            }
-
-            mArchetypes[index].add(entity, std::forward<UsedComponents>(args)...);
-        }
-
-        void deleteEntity(Entity entity) {
-            Archetype& archetype = getArchetype(entity);
-
-            archetype.remove(entity);
-        }
-
         Archetype& getOrCreateArchetype(TypeSignature signature) {
             auto it = std::ranges::find_if(mArchetypes, [signature](Archetype& archetype) {
                 return archetype.hasTypeSignature(signature);
@@ -455,6 +435,26 @@ namespace ggm {
 
             // Removing of the components from the sourceVector
             sourceArchetype.remove(entity);
+        }
+
+    public:
+        template<typename... UsedComponents>
+            requires (ContainsType<UsedComponents, Components...> && ...)
+        void createEntity(Entity entity, UsedComponents&&... args) {
+            // Use static initialization to create a new archetype or use old one if archetype already exists
+            static int index = -1;
+            if (index == -1) {
+                mArchetypes.push_back(Archetype::template New<std::remove_cvref_t<UsedComponents>...>());
+                index = mArchetypes.size()-1;
+            }
+
+            mArchetypes[index].add(entity, std::forward<UsedComponents>(args)...);
+        }
+
+        void deleteEntity(Entity entity) {
+            Archetype& archetype = getArchetype(entity);
+
+            archetype.remove(entity);
         }
 
         /**

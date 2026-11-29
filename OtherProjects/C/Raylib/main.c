@@ -10,8 +10,6 @@ int main() {
     InitWindow(800, 600, "Hello");
     SetTargetFPS(60);
 
-    asm("xor %eax, %eax");
-
     Vector2 pos = {10, 10};
 
     Camera3D camera = {.fovy = 70, .projection = CAMERA_PERSPECTIVE};

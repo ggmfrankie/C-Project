@@ -1,8 +1,4 @@
-\usepackage{amssymb}
-\usepackage{amssymb}
-\usepackage{amssymb}
-\usepackage{amssymb}
-\usepackage{amssymb}//
+
 // Created by Stefan on 28.11.2026.
 //
 
