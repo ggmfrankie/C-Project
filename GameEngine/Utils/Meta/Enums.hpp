@@ -7,7 +7,7 @@
 
 #include "DataStorage/ArrayStack.hpp"
 #include "DataStorage/HashMap.hpp"
-#include "DataStorage/StringView.hpp"
+#include "../DataStorage/String/StringView.hpp"
 
 namespace ggm {
     class Enums {

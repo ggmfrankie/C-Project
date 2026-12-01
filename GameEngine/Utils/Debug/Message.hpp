@@ -5,7 +5,7 @@
 #pragma once
 #include <format>
 
-#include "DataStorage/String.hpp"
+#include "../DataStorage/String/String.hpp"
 
 namespace ggm {
     struct Message {

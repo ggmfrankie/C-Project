@@ -167,9 +167,9 @@ add_executable(C-Project
         GameEngine/Utils/Debug/Assert.cpp
         GameEngine/_Projects_/ggmTanks/Components/Impact.hpp
         GameEngine/Utils/Meta/TypeSet.hpp
-        GameEngine/Utils/DataStorage/String.cpp
-        GameEngine/Utils/DataStorage/String.hpp
-        GameEngine/Utils/DataStorage/StringView.hpp
+        GameEngine/Utils/DataStorage/String/String.cpp
+        GameEngine/Utils/DataStorage/String/String.hpp
+        GameEngine/Utils/DataStorage/String/StringView.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Components/Render/Mesh2D.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Components/Physics/PhysicsObjectCircle.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Components/PlayerControlled.hpp
@@ -183,7 +183,7 @@ add_executable(C-Project
         GameEngine/Utils/Memory/Memory.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.cpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.hpp
-        GameEngine/Engine/Core/EntityComponentSystem/Components/Render/Camera.hpp
+        GameEngine/Utils/DataStorage/String/SStringView.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

@@ -5,7 +5,7 @@
 #pragma once
 #include "GuiTypes.h"
 #include "Keys.hpp"
-#include "DataStorage/StringView.hpp"
+#include "../../../../../Utils/DataStorage/String/StringView.hpp"
 #include "Engine/Core/EntityComponentSystem/ComponentRegistry.hpp"
 #include "Engine/Core/EntityComponentSystem/Components/KeyPressEvent.hpp"
 #include "Engine/Core/EntityComponentSystem/Components/KeyReleaseEvent.hpp"

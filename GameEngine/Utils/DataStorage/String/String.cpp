@@ -6,7 +6,7 @@
 
 #include <ranges>
 
-#include "ArrayList.hpp"
+#include "../ArrayList.hpp"
 #include "StringView.hpp"
 
 namespace ggm {

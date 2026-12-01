@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 
 #include "GuiInterface.h"
-#include "DataStorage/StringView.hpp"
+#include "../../../../../Utils/DataStorage/String/StringView.hpp"
 #include "GLFW/glfw3.h"
 #include "Math/Vector.hpp"
 
