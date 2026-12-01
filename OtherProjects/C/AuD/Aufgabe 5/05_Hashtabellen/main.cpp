@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <filesystem>
 #include <span>
+#include <map>
+#include <sstream>
 #include <vector>
 
 #include "WordHash.h"
@@ -62,6 +64,16 @@ static void outputRandomFile(const std::span<const std::string> words, size_t am
     }
 }
 
+static void outputCollisions(const std::map<int, int>& collisions) {
+    ofstream collisionDepths {"../collisions.txt"};
+    collisionDepths << "Depth" << ',' << "Frequency" << '\n';
+
+    for (auto[key, value] : collisions) {
+        if (key == 0) continue;
+        collisionDepths << key << ',' << value << '\n';
+    }
+}
+
 int main()
 {
     using Path = std::filesystem::path;
@@ -72,16 +84,16 @@ int main()
     size_t CollisionDepth=0;
 #endif // DEBUG
     // Create hash table object with some size
-    WordHashOpen Myhash(23000);
+    WordHashOpen Myhash(32768);
 
     const Path path {"../"};
     // Open inut data as a stream
     fstream source(path / "deu_Lutherbibel_1912.txt");
-    outputRandomFile(generateRandomWords(10), 700323);
+    //outputRandomFile(generateRandomWords(10), 700323);
     //fstream source {path / "random.txt"};
     //fstream source(path / "deu_Lutherbibel_1912_10.txt");
 
-    ofstream collisionDepths {"../collisions.txt"};
+    std::map<int, int> collisions {};
     // a buffer for storing incoming words
     string word;
 
@@ -110,7 +122,7 @@ int main()
         }
 #ifdef DEBUG
         size_t temp=Myhash.pollLastCollisionDepth();
-        collisionDepths << temp << '\n';
+        collisions[temp]++;
         if (temp>CollisionDepth)
         {
             CollisionDepth=temp;
@@ -149,5 +161,7 @@ int main()
 #ifndef DEBUG
     cout << "Processing time: " << ProcessingTime/1000000.0 << " ms" << endl;
 #endif // DEBUG
+
+    outputCollisions(collisions);
     return 0;
 }

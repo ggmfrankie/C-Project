@@ -13,6 +13,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "generate compile_commands.json"
 # set(CMAKE_VERBOSE_MAKEFILE ON CACHE BOOL "enable verbose build")
 
 project(hashtable CXX C)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Define sources and executable
 add_executable(${PROJECT_NAME} main.cpp WordHash.cpp WordHashItem.cpp Zeitmessung.c
