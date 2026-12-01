@@ -11,8 +11,8 @@ namespace ggm {
 
     Vector2f Camera2D::screenToWorld(Vector2f pos) const {
         return mPos + Vector2f{
-            (pos.x) / mZoom,
-            (mHeight - pos.y) / mZoom
+            (pos.x - mWidth / 2.0f) / mZoom,
+        (mHeight / 2.0f - pos.y) / mZoom
         };
     }
 
@@ -25,7 +25,7 @@ namespace ggm {
     }
 
     Matrix4f Camera2D::getMatrix() const {
-        return getViewMatrix() * getProjectionMatrix(mWidth, mHeight);
+        return getProjectionMatrix(mWidth, mHeight) * getViewMatrix();
     }
 
     void Camera2D::updateScreenDims(float width, float height) {
@@ -33,7 +33,11 @@ namespace ggm {
         mHeight =  height;
     }
 
-    void Camera2D::move(Vector2f pos) {
+    void Camera2D::moveBy(Vector2f pos) {
         mPos += pos;
+    }
+
+    void Camera2D::moveTo(Vector2f pos) {
+        mPos = pos;
     }
 } // ggm

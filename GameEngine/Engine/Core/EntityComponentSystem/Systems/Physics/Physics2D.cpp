@@ -19,7 +19,7 @@ namespace ggm::Physics2D {
             physicsObject.position += physicsObject.velocity * deltaTime * 0.5;
 
             physicsObject.velocity.x += physicsObject.mass * physicsObject.acceleration.x * deltaTime;
-            physicsObject.velocity.y += physicsObject.mass * (GRAVITY + physicsObject.acceleration.y) * deltaTime;
+            physicsObject.velocity.y += physicsObject.mass * (-GRAVITY + physicsObject.acceleration.y) * deltaTime;
 
             physicsObject.position += physicsObject.velocity * deltaTime * 0.5;
 

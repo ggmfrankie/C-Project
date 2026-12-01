@@ -3,6 +3,10 @@
 //
 
 #pragma once
+#include "Engine/Core/EntityComponentSystem/Core/Camera2D.hpp"
+
 namespace ggm {
-    struct PlayerControlled {};
+    struct PlayerControlled {
+        Camera2D* camera;
+    };
 }

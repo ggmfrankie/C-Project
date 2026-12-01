@@ -31,7 +31,7 @@ namespace ggmTanks {
             MeshDataQuad{},
             TextureLocation{"Black.png"},
             Transformation{{10, 20}, {80, 70}},
-            PlayerControlled{},
+            PlayerControlled{&mCamera},
             PhysicsObjectCircle{.radius = 40, .mass = 1}
         );
 
@@ -64,7 +64,7 @@ namespace ggmTanks {
 
     void BattleScene::updateCamera(float deltaTime) {
 
-        constexpr float STEP = 2.f;
+        constexpr float STEP = 200.f;
 
         const float step = STEP * deltaTime;
 
@@ -72,9 +72,9 @@ namespace ggmTanks {
         if (InputHandler::isKeyDown(Key::LEFT)) pos.x = -step;
         if (InputHandler::isKeyDown(Key::RIGHT)) pos.x = step;
 
-        if (InputHandler::isKeyDown(Key::UP)) pos.y = -step;
-        if (InputHandler::isKeyDown(Key::DOWN)) pos.y = step;
+        if (InputHandler::isKeyDown(Key::UP)) pos.y = step;
+        if (InputHandler::isKeyDown(Key::DOWN)) pos.y = -step;
 
-        mCamera.move(pos);
+        mCamera.moveBy(pos);
     }
 }

@@ -21,19 +21,19 @@ namespace ggmTanks {
         MeshData2D out {};
 
         out.vertices = mHeightmap;
-        out.vertices.insert(0, mDepth);
+        out.vertices.insert(0, -mDepth);
 
         const size_t lastInHeightmap = mHeightmap.size();
 
         out.indices.push(1);
         out.indices.push(0);
-        out.vertices.insert(mHeightmap[0].x, mDepth);
+        out.vertices.insert(mHeightmap[0].x, -mDepth);
         out.indices.push(out.vertices.size()-1);
 
         for (int i = 2; i < lastInHeightmap; ++i) {
             out.indices.push(i);
             out.indices.push(i-1);
-            out.vertices.insert(mHeightmap[i-1].x, mDepth);
+            out.vertices.insert(mHeightmap[i-1].x, -mDepth);
             out.indices.push(out.vertices.size()-1);
 
             out.indices.push(i-1);
@@ -43,7 +43,7 @@ namespace ggmTanks {
 
         out.indices.push(lastInHeightmap-1);
         out.indices.push(out.vertices.size()-1);
-        out.vertices.insert(mHeightmap[lastInHeightmap-1].x, mDepth);
+        out.vertices.insert(mHeightmap[lastInHeightmap-1].x, -mDepth);
         out.indices.push(out.vertices.size()-1);
 
         const float maxWidth = mHeightmap.back().x;
@@ -100,9 +100,9 @@ namespace ggmTanks {
                     impact.radius * impact.radius - dx * dx
                 );
 
-                float craterBottom = impact.pos.y + dy;
+                float craterBottom = impact.pos.y - dy;
 
-                y = std::max(worldY, craterBottom) - mPos.y;
+                y = std::min(worldY, craterBottom) - mPos.y;
             }
         };
 

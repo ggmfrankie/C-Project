@@ -8,16 +8,27 @@
 #include "GLFW/glfw3.h"
 
 namespace ggm::PlayerController {
-    void moveEntities(float deltaTime, std::span<PhysicsObjectCircle> physicsObjects) {
-        for (auto& object : physicsObjects) {
-            constexpr float STEP = 20000.f;
+    void moveEntities(float deltaTime, std::span<PhysicsObjectCircle> physicsObjects, std::span<PlayerControlled> playerControllers) {
+        for (auto[object, controller] : std::views::zip(physicsObjects, playerControllers)) {
+            constexpr float STEP = 50000.f;
 
             const float step = STEP * deltaTime;
-            if (InputHandler::isKeyDown(Key::A)) object.velocity.x = -step;
-            if (InputHandler::isKeyDown(Key::D)) object.velocity.x = step;
 
-            if (InputHandler::isKeyDown(Key::W)) object.velocity.y = -step;
-            if (InputHandler::isKeyDown(Key::S)) object.velocity.y = step;
+            if (InputHandler::isKeyDown(Key::A)) {
+                object.acceleration.x = -step;
+            }
+            if (InputHandler::isKeyDown(Key::D)) {
+                object.acceleration.x = step;
+            }
+
+            if (InputHandler::isKeyDown(Key::W)) {
+                object.acceleration.y = step;
+            }
+            if (InputHandler::isKeyDown(Key::S)) {
+                object.acceleration.y = -step;
+            }
+
+            if (controller.camera) controller.camera->moveTo(object.position);
         }
     }
 }

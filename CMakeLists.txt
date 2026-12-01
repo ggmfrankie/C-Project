@@ -183,6 +183,7 @@ add_executable(C-Project
         GameEngine/Utils/Memory/Memory.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.cpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.hpp
+        GameEngine/Engine/Core/EntityComponentSystem/Components/Render/Camera.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

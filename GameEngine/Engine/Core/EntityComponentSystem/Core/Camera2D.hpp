@@ -27,6 +27,7 @@ namespace ggm {
 
         void updateScreenDims(float width, float height);
 
-        void move(Vector2f pos);
+        void moveBy(Vector2f pos);
+        void moveTo(Vector2f pos);
     };
 } // ggm
