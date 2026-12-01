@@ -27,7 +27,7 @@ namespace ggm {
         void init() override;
 
         void render(int width, int height) override;
-        void update(float dt) override;
+        void update(float deltaTime) override;
 
         Camera& getCamera();
     };

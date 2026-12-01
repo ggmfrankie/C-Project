@@ -23,12 +23,12 @@ namespace ggm {
         gui_render();
     }
 
-    void Scene2D::update(float dt) {
-        mPhysicsSystem.update(10, dt);
+    void Scene2D::update(float deltaTime) {
+        mPhysicsSystem.update(10, deltaTime);
         for (auto& obj : mObjects) {
             obj.update();
         }
-        mLayerStack.updateAll(dt);
+        mLayerStack.updateAll(deltaTime);
     }
 
     u64 Scene2D::addObject(const Vector3f &color, const PhysicsFactory2D::PhysicsSettings &settings) {

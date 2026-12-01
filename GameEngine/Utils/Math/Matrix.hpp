@@ -6,7 +6,6 @@
 
 #include <array>
 #include <cmath>
-#include <numbers>
 
 #include "Math.hpp"
 #include "../ggmdef.hpp"
@@ -157,6 +156,10 @@ namespace ggm {
         public:
         constexpr Matrix4f() = default;
 
+        constexpr Matrix4f(const std::initializer_list<float> &a) {
+            std::ranges::copy(a, m.begin());
+        }
+
         constexpr explicit Matrix4f(const std::array<float, 16> &a): m(a){}
 
         constexpr explicit Matrix4f(const std::array<float, 16> &&a): m(a){}
@@ -184,14 +187,12 @@ namespace ggm {
         }
 
         static constexpr Matrix4f Translation(const float x, const float y, const float z) noexcept {
-            Matrix4f M{};
-            M.m = {
+            return {
                 1,0,0,0,
                 0,1,0,0,
                 0,0,1,0,
                 x,y,z,1
             };
-            return M;
         }
 
 
@@ -267,6 +268,18 @@ namespace ggm {
                 0, 0, (2 * zFar * zNear) / (zNear - zFar), 0
             };
             return I;
+        }
+
+        static constexpr Matrix4f Orthographic(float left, float right, float bottom, float top, float nearPlane, float farPlane) {
+            const float rl = right - left;
+            const float tb = top - bottom;
+            const float fn = farPlane - nearPlane;
+            return Matrix4f{
+                2/(rl), 0, 0, 0,
+                0, 2/(tb), 0, 0,
+                0, 0, -(2/fn), 0,
+                -((right + left)/(rl)), -((top + bottom)/(tb)), -((farPlane + nearPlane)/fn), 1
+            };
         }
 
         [[nodiscard]] std::array<float, 16> getData() const {

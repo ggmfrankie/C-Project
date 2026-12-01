@@ -4,6 +4,8 @@
 
 #include "GameObject2D.hpp"
 
+#include <cassert>
+
 #include "Render/DynamicMesh2D.hpp"
 #include "Render/RenderObject2D.hpp"
 
@@ -18,7 +20,7 @@ namespace ggm {
     void GameObject2D::update() const {
         if (!mPhysicsObj || !mRenderObj) return;
 
-        DynamicMesh2D& mesh = mRenderObj->get().getMesh();
+        const DynamicMesh2D& mesh = mRenderObj->get().getMesh();
         mesh.update(mPhysicsObj->get().getPositions());
     }
 

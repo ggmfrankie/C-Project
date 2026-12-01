@@ -4,6 +4,11 @@
 
 #include "String.hpp"
 
+#include <ranges>
+
+#include "ArrayList.hpp"
+#include "StringView.hpp"
+
 namespace ggm {
     namespace {
         void test() {
@@ -54,5 +59,25 @@ namespace ggm {
 
     bool String::isEmpty() const {
         return mData.empty();
+    }
+
+    auto String::split(char delim) {
+        ArrayList<StringView> out {size() / 10};
+
+        for (auto&& part : *this | std::views::split(delim)) {
+            const auto it = part.begin();
+            if (it == part.end())
+                continue;
+
+            auto* ptr = &*it;
+
+            size_t len = 0;
+            for (auto jt = it; jt != part.end(); ++jt)
+                ++len;
+
+            out.insert(ptr, len);
+        }
+
+        return out;
     }
 } // ggm

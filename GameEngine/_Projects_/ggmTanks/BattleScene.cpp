@@ -15,6 +15,7 @@
 
 namespace ggmTanks {
     using namespace ggm;
+
     BattleScene::BattleScene() :
         mTerrain(1000, 800)
     {}
@@ -41,20 +42,39 @@ namespace ggmTanks {
     }
 
     void BattleScene::render(int width, int height) {
-        const RenderContext context {width, height};
+        mCamera.updateScreenDims(width, height);
+        const RenderContext context {mCamera, width, height};
 
         MeshRenderer2D::draw(mComponentRegistry, context);
         DebugRenderer::draw(mComponentRegistry, context);
         gui_render();
     }
 
-    void BattleScene::update(float dt) {
+    void BattleScene::update(float deltaTime) {
         InputHandler::update(mComponentRegistry);
 
-        gui_update();
-        mTerrain.update(mComponentRegistry);
+        updateCamera(deltaTime);
 
-        Physics2D::update(mComponentRegistry, dt);
-        PlayerController::move(mComponentRegistry, dt);
+        gui_update();
+        mTerrain.update(mComponentRegistry, mCamera.screenToWorld(InputHandler::getCursorPos()));
+
+        Physics2D::update(mComponentRegistry, deltaTime);
+        PlayerController::move(mComponentRegistry, deltaTime);
+    }
+
+    void BattleScene::updateCamera(float deltaTime) {
+
+        constexpr float STEP = 2.f;
+
+        const float step = STEP * deltaTime;
+
+        Vector2f pos {};
+        if (InputHandler::isKeyDown(Key::LEFT)) pos.x = -step;
+        if (InputHandler::isKeyDown(Key::RIGHT)) pos.x = step;
+
+        if (InputHandler::isKeyDown(Key::UP)) pos.y = -step;
+        if (InputHandler::isKeyDown(Key::DOWN)) pos.y = step;
+
+        mCamera.move(pos);
     }
 }

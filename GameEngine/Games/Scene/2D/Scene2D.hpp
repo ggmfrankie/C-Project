@@ -29,7 +29,7 @@ namespace ggm {
 
         void init() override;
         void render(int width, int height) override;
-        void update(float dt) override;
+        void update(float deltaTime) override;
 
         u64 addObject(const Vector3f& color, const PhysicsFactory2D::PhysicsSettings& settings);
         void addLayer(std::unique_ptr<ILayer> layer);

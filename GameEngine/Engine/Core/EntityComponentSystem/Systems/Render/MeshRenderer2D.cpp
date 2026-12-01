@@ -16,8 +16,8 @@ namespace ggm::MeshRenderer2D {
     static Shader& getShader() {
         static Shader shader = []{
             Shader out {
-                "2D/SpriteShader.vert",
-                "2D/SpriteShader.frag"
+                "2D/MainShader2D.vert",
+                "2D/MainShader2D.frag"
             };
             Assert::openGlLoaded();
 
@@ -88,8 +88,7 @@ namespace ggm::MeshRenderer2D {
         Shader& shader = getShader();
 
         shader.bind();
-        shader.setUniform("screenWidth", static_cast<float>(context.width));
-        shader.setUniform("screenHeight", static_cast<float>(context.height));
+        shader.setUniform("cameraMatrix", context.camera.getMatrix());
     }
 }
 

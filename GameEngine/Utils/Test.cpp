@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <print>
+#include <valarray>
 
 #include "DataStorage/HashMap.hpp"
 
@@ -31,6 +32,9 @@ namespace Testing {
         using Vec3 = float[3];
 
         map.remove("kek");
+
+        std::valarray<int> array {1, 2, 3, 4};
+        auto i = array * array.sum();
     }
 
     void runTests() {

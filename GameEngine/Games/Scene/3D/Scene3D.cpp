@@ -39,10 +39,10 @@ namespace ggm {
         gui_render();
     }
 
-    void Scene3D::update(float dt) {
+    void Scene3D::update(float deltaTime) {
         for (auto& obj : mGameObjects) {
             obj.sync();
         }
-        mPhysicsHandler.update(dt);
+        mPhysicsHandler.update(deltaTime);
     }
 }

@@ -4,6 +4,9 @@
 
 #pragma once
 #include <format>
+
+#include "DataStorage/String.hpp"
+
 namespace ggm {
     struct Message {
         template<typename... Args>
@@ -14,6 +17,6 @@ namespace ggm {
 
         constexpr Message() = default;
 
-        std::string data;
+        String data;
     };
 }

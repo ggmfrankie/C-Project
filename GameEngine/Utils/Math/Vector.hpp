@@ -239,6 +239,10 @@ namespace ggm {
             os << "{ " << v.x << ", " << v.y << " }";
             return os;
         }
+
+        constexpr Vector2f operator-(float n) const {
+            return {x - n, y - n};
+        }
     };
 
     namespace Math {

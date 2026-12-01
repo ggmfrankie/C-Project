@@ -11,8 +11,8 @@
 
 namespace ggm {
     class Enums {
-        static constexpr i64 LIMIT_MIN = -128;
-        static constexpr i64 LIMIT_MAX = 256;
+        static constexpr i64 LIMIT_MIN = -64;
+        static constexpr i64 LIMIT_MAX = 512;
 
         template<auto V>
         struct Print;

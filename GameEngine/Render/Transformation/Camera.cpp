@@ -36,7 +36,7 @@ namespace ggm {
         mRotation.z += dYaw;
     }
 
-    ggm::Matrix4f Camera::getViewMatrix() const {
+    Matrix4f Camera::getViewMatrix() const {
         using namespace ggm;
 
         const float pitchDeg = mRotation.x;

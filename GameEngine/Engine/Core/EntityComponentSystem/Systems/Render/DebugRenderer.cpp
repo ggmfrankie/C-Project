@@ -18,8 +18,8 @@ namespace ggm::DebugRenderer {
     static Shader& getShader() {
         static Shader shader = []{
             Shader out {
-                "2D/SpriteShader.vert",
-                "2D/SpriteShader.frag"
+                "2D/MainShader2D.vert",
+                "2D/MainShader2D.frag"
             };
             Assert::openGlLoaded();
 
@@ -40,8 +40,7 @@ namespace ggm::DebugRenderer {
 
         shader.setUniform("color", Color::GREEN);
 
-        shader.setUniform("screenWidth", static_cast<float>(context.width));
-        shader.setUniform("screenHeight", static_cast<float>(context.height));
+        shader.setUniform("cameraMatrix", context.camera.getMatrix());
 
         for (const auto& physicsObject : physicsObjects) {
             const Vector2f dims {physicsObject.radius, physicsObject.radius};

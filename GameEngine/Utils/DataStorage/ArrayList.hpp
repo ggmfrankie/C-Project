@@ -4,12 +4,8 @@
 
 #pragma once
 
-#include <cassert>
-#include <stdexcept>
-#include <iterator>
 #include <memory>
 #include <new>
-#include <cstddef>
 #include <utility>
 #include <span>
 

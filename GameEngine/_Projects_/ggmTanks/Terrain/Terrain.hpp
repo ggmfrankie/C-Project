@@ -34,7 +34,7 @@ namespace ggmTanks {
 
         void handleImpacts(Registry& registry);
 
-        void update(Registry& registry);
+        void update(Registry& registry, ggm::Vector2f mousePos);
 
         static void spawnImpact(Registry& registry, ggm::Vector2f pos);
     };

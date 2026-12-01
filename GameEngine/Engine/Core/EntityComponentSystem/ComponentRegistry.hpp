@@ -515,7 +515,7 @@ namespace ggm {
             ArrayList<ComponentBatch> batches {16};
 
             for (auto& archetype : mArchetypes) {
-                if (!archetype.has(All<Whitelist...>{})) continue;
+                if (not archetype.has(All<Whitelist...>{})) continue;
 
                 if constexpr (sizeof...(Blacklist) > 0) {
                     if (archetype.has(Any<Blacklist...>{})) continue;
@@ -539,7 +539,7 @@ namespace ggm {
             requires (ContainsType<Whitelist, Components...> && ...) && (ContainsType<Blacklist, Components...> && ...)
         auto deleteEntities(All<Whitelist...>, Not<Blacklist...> = {}) {
             for (auto& archetype : mArchetypes) {
-                if (!archetype.has(All<Whitelist...>{})) continue;
+                if (not archetype.has(All<Whitelist...>{})) continue;
 
                 if constexpr (sizeof...(Blacklist) > 0) {
                     if (archetype.has(Any<Blacklist...>{})) continue;

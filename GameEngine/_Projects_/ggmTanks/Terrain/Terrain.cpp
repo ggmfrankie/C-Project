@@ -115,10 +115,10 @@ namespace ggmTanks {
         }
     }
 
-    void Terrain::update(Registry& registry) {
+    void Terrain::update(Registry& registry, Vector2f mousePos) {
         Logger::Suppress _ {};
         if (InputHandler::isMouseButtonPressed(MouseButton::LEFT)) {
-            spawnImpact(registry, InputHandler::getCursorPos());
+            spawnImpact(registry, mousePos);
         }
 
         handleImpacts(registry);

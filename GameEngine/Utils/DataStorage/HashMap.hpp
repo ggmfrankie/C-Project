@@ -8,6 +8,7 @@
 #include <functional>
 #include <optional>
 #include <algorithm>
+#include <cassert>
 
 #include "Debug/Exception.hpp"
 

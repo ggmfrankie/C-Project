@@ -12,8 +12,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(Dependencies/JoltPhysics/Build)
 target_compile_definitions(Jolt PUBLIC JPH_ENABLE_ASSERTS)
-target_compile_options(Jolt PRIVATE -fno-lto -Wno-array-bounds)
-
+#target_compile_options(Jolt PRIVATE)
+#-fno-lto -Wno-array-bounds
 add_subdirectory(OtherProjects/Cpp/McpServer)
 add_subdirectory(GUIEngine)
 
@@ -181,6 +181,8 @@ add_executable(C-Project
         GameEngine/Utils/DataStorage/ArrayStack.hpp
         GameEngine/Utils/Memory/Memory.cpp
         GameEngine/Utils/Memory/Memory.hpp
+        GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.cpp
+        GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

@@ -4,8 +4,11 @@
 
 #pragma once
 #include <string>
+#include <format>
 
 namespace ggm {
+    class StringView;
+
     class String {
         std::string mData;
 
@@ -72,6 +75,21 @@ namespace ggm {
         }
 
         auto operator<=>(const String&) const = default;
+
+        auto split(char delim);
+
+        operator std::string_view() const {
+            return {data(), size()};
+        }
     };
 
 } // ggm
+
+template<>
+    struct std::formatter<ggm::String> : std::formatter<std::string_view> {
+    auto format(const ggm::String& s, std::format_context& ctx) const {
+        return std::formatter<std::string_view>::format(
+            std::string_view(s.data(), s.size()), ctx
+        );
+    }
+};
