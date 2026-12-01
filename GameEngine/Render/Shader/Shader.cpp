@@ -173,7 +173,7 @@ namespace ggm {
     }
 
     std::ostream& operator<<(std::ostream& lhs, UniformType rhs) {
-        lhs << uniformTypeToString(rhs);
+        lhs << Enums::name(rhs);
         return lhs;
     }
 }

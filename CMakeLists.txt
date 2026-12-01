@@ -184,6 +184,8 @@ add_executable(C-Project
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.cpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.hpp
         GameEngine/Utils/DataStorage/String/SStringView.hpp
+        GameEngine/_Projects_/AoC/AoC1.cpp
+        GameEngine/_Projects_/AoC/AoC1.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

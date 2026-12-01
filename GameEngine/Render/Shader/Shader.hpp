@@ -15,6 +15,7 @@
 #include "Debug/Logger.hpp"
 #include "Utils/Math/Matrix.hpp"
 #include "glad/gl.h"
+#include "Meta/Enums.hpp"
 
 namespace ggm {
     enum class UniformType {
@@ -35,37 +36,13 @@ namespace ggm {
         Unknown
     };
     std::ostream& operator<<(std::ostream& lhs, UniformType rhs);
-
-    constexpr std::string_view
-    uniformTypeToString(UniformType type)
-    {
-        using enum UniformType;
-
-        switch (type) {
-            case Int:           return "int";
-            case Float:         return "float";
-            case Bool:          return "bool";
-
-            case Vec2:          return "vec2";
-            case Vec3:          return "vec3";
-            case Vec4:          return "vec4";
-
-            case Mat3:          return "mat3";
-            case Mat4:          return "mat4";
-
-            case Sampler2D:     return "sampler2D";
-            case SamplerCube:   return "samplerCube";
-
-            default:            return "unknown";
-        }
-    }
 }
 
     template<>
     struct std::formatter<ggm::UniformType> : std::formatter<std::string_view> {
         auto format(ggm::UniformType rhs, std::format_context& ctx) const {
             return std::formatter<std::string_view>::format(
-                ggm::uniformTypeToString(rhs), ctx
+                std::string_view{ggm::Enums::name(rhs)}, ctx
             );
         }
     };
@@ -117,8 +94,8 @@ namespace ggm {
             using enum UniformType;
             const static Uniform u = getUniform(Name.value);
 
-            const static auto typeCheck = [](UniformType a, UniformType b) {
-                if (a == Unknown || b == Unknown || a == b) return true;
+            constexpr auto typeCheck = [](UniformType a, UniformType b) {
+                if (a == Unknown and b == Unknown or a == b) return true;
                 Logger::error({"[Warning] Uniform type '{}' not matching with Uniform type '{}' in shader program", a, b});
             };
 
