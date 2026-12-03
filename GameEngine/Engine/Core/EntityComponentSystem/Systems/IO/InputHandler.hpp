@@ -47,7 +47,7 @@ namespace ggm::InputHandler {
             if (!pressedKeys[i]) continue;
             KeyPressEvent event {.key = static_cast<Key>(i)};
             Logger::debug({"KeyPressEvent: [{}]", Enums::name(event.key)});
-            registry.createEntity({}, event);
+            registry.createEntity(event);
         }
     }
 }

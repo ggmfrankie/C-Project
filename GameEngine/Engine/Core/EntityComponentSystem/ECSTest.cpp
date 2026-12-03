@@ -21,10 +21,10 @@ namespace ggm::ECSTest {
 
         ComponentRegistry<Velocity, Health, TextureLocation> registry{};
 
-        registry.createEntity({}, Health{.amount = 100}, Velocity{});
-        registry.createEntity({}, Health{.amount = 100}, Velocity{});
-        registry.createEntity({}, Health{.amount = 100}, Velocity{});
-        //registry.createEntity({}, SpriteLocation{"ERROR.png"});
+        registry.createEntity(Health{.amount = 100}, Velocity{});
+        registry.createEntity(Health{.amount = 100}, Velocity{});
+        registry.createEntity(Health{.amount = 100}, Velocity{});
+        //registry.createEntity(SpriteLocation{"ERROR.png"});
 
         for (auto&[count, entities, velocities, healths] : registry.getEntities(All<Velocity, Health>{})) {
             puts("hello");

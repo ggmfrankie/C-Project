@@ -76,7 +76,7 @@ namespace ggmTanks {
     }
 
     void Terrain::registerMesh(Registry& registry) {
-        registry.createEntity(mMeshEntity,
+        mMeshEntity = registry.createEntity(
             Transformation{{1, 1}, mPos},
             reloadMesh(),
             TextureLocation{"ERROR.png"},
@@ -143,6 +143,6 @@ namespace ggmTanks {
     }
 
     void Terrain::spawnImpact(Registry& registry, Vector2f pos) {
-        registry.createEntity({}, Impact{.pos = pos, .radius = static_cast<float>(rand()%100 +50)});
+        registry.createEntity(Impact{.pos = pos, .radius = static_cast<float>(rand()%100 +50)});
     }
 } // ggmTanks

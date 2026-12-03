@@ -21,13 +21,13 @@ namespace ggmTanks {
     {}
 
     void BattleScene::init() {
-        mComponentRegistry.createEntity({},
+        mComponentRegistry.createEntity(
             MeshDataQuad{},
             TextureLocation{"ERROR.png"},
             Transformation{{100, 100}, {40, 20}}
         );
 
-        mComponentRegistry.createEntity({},
+        mComponentRegistry.createEntity(
             MeshDataQuad{},
             TextureLocation{"Black.png"},
             Transformation{{10, 20}, {80, 70}},

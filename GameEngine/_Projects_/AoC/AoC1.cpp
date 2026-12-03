@@ -25,13 +25,8 @@ namespace AoC {
 
             total += (next <= curr) ? ((size) - (curr - next)) : next - curr;
             curr = next;
-
-            std::cout << curr << ' ' << total << std::endl;
         }
 
         return total;
     }
 }
-
-
-

@@ -37,7 +37,6 @@ namespace ggm {
     class ComponentRegistry {
         using ComponentTypeList = CleanTypeSet<Components...>;
 
-        //using ComponentVec = std::variant<std::vector<std::remove_cvref_t<Components>>...>;
         using ComponentVec = std::variant<ArrayList<std::remove_cvref_t<Components>>...>;
         using ComponentId = i16;
 
@@ -440,15 +439,17 @@ namespace ggm {
     public:
         template<typename... UsedComponents>
             requires (ContainsType<UsedComponents, Components...> && ...)
-        void createEntity(Entity entity, UsedComponents&&... args) {
+        Entity createEntity(UsedComponents&&... args) {
             // Use static initialization to create a new archetype or use old one if archetype already exists
             static int index = -1;
             if (index == -1) {
                 mArchetypes.push_back(Archetype::template New<std::remove_cvref_t<UsedComponents>...>());
                 index = mArchetypes.size()-1;
             }
-
+            Entity entity {};
             mArchetypes[index].add(entity, std::forward<UsedComponents>(args)...);
+
+            return entity;
         }
 
         void deleteEntity(Entity entity) {
