@@ -150,8 +150,8 @@ namespace ggm {
             UniformType type;
         };
 
-        std::filesystem::path mVertPath{};
-        std::filesystem::path mFragPath{};
+        FileIO::Path mVertPath{};
+        FileIO::Path mFragPath{};
         std::unordered_map<std::string, Uniform> mUniformLocationMap{};
         GLuint mProgramId = 0;
         GLuint mVertexId = 0;

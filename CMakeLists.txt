@@ -186,6 +186,7 @@ add_executable(C-Project
         GameEngine/Utils/DataStorage/String/SStringView.hpp
         GameEngine/_Projects_/AoC/AoC1.cpp
         GameEngine/_Projects_/AoC/AoC1.hpp
+        GameEngine/Utils/DataStorage/LookupTable.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

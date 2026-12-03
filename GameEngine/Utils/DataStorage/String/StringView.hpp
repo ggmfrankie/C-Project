@@ -4,6 +4,7 @@
 
 #pragma once
 #include <string>
+#include <cstring>
 #include <format>
 
 #include "ggmdef.hpp"
