@@ -41,7 +41,7 @@ static ElementHandle TestElement2() {
 }
 
 static bool deleteElement(Element*) {
-    Element_delete(Element_getElement("remove"));
+    Element_delete(*Element_getElement("remove"));
     return true;
 }
 

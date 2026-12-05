@@ -201,11 +201,9 @@ void Element_getText(ElementHandle selfHandle, char buff[], size_t maxSize) {
     snprintf(buff, maxSize, "%s", self->textElement.sText);
 }
 
-ElementHandle Element_getElement(const char *name) {
+ElementHandle* Element_getElement(const char* name) {
     assert(name != nullptr);
-    const auto found = CHashTable_get(gmElements, name);
-    if (!found) return ELEMENT_HANDLE_NULL;
-    return found->value;
+    return CHashTable_get(gmElements, name);
 }
 
 static bool Element_isQuadBB(const Element *element, Vec2f mousePos) {
@@ -278,7 +276,7 @@ ElementHandle createElement(ElementSettings es) {
 
     if (es.name) {
         CHashTable_insert(gmElements, es.name, handle);
-        assert(CHashTable_get(gmElements, es.name)->value.ID == handle.ID);
+        assert(CHashTable_get(gmElements, es.name)->ID == handle.ID);
     }
 
     if (es.text) {

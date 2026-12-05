@@ -156,70 +156,61 @@ void gui_setTexture(Element* e, const char* name) {
     )
 }
 
-void gui_setActive(const char* name, const bool b) {
-    assert(name != nullptr);
+void gui_setActive(ElementHandle handle, const bool b) {
     Thread_Locked(
-        Element_setActive(Element_getElement(name), b);
+        Element_setActive(handle, b);
+    );
+}
+
+void gui_toggleVisible(ElementHandle handle) {
+    Thread_Locked(
+        Element_toggleVisible(handle);
     )
 }
 
-void gui_toggleVisible(const char* name) {
-    assert(name != nullptr);
-    Thread_Locked(
-        Element_toggleVisible(Element_getElement(name));
-    )
-}
-
-void gui_setText(const char* name, const char* text) {
-    assert(name != nullptr);
+void gui_setText(ElementHandle handle, const char* text) {
     assert(text != nullptr);
     Thread_Locked(
-        Element_setText(Element_getElement(name), text);
+        Element_setText(handle, text);
     )
 }
 
-void gui_setTextF(const char* name, const char* fmt, ...) {
-    assert(name != nullptr);
+void gui_setTextF(ElementHandle handle, const char* fmt, ...) {
     assert(fmt != nullptr);
-
     va_list args;
     va_start(args, fmt);
     Thread_Locked(
-        Element_setText_va(Element_get(Element_getElement(name)), fmt, args);
+        Element_setText_va(Element_get(handle), fmt, args);
     )
     va_end(args);
 }
 
-void gui_getText(const char* name, char buff[], size_t maxSize) {
+void gui_getText(ElementHandle handle, char buff[], size_t maxSize) {
     Thread_Locked(
-        Element_getText(Element_getElement(name), buff, maxSize);
+        Element_getText(handle, buff, maxSize);
     )
 }
 
-void gui_setColor(const char* name, const float r, const float g, const float b) {
-    assert(name != nullptr);
+void gui_setColor(ElementHandle handle, const float r, const float g, const float b) {
     Thread_Locked(
-        Element_setColor(Element_getElement(name), (Vec3f){.x = r, .y = g, .z = b});
+        Element_setColor(handle, (Vec3f){.x = r, .y = g, .z = b});
     )
 }
 
-void gui_resetColor(const char* name) {
-    assert(name != nullptr);
+void gui_resetColor(ElementHandle handle) {
     Thread_Locked(
-        ElementHandle e = Element_getElement(name);
-        Element_setColor(e, Element_get(e)->visuals.defaultColor);
+        Element_setColor(handle, Element_get(handle)->visuals.defaultColor);
     )
 }
 
-void gui_setCornerRadius(const char* name, const int radius) {
-    assert(name != nullptr);
+void gui_setCornerRadius(ElementHandle handle, const int radius) {
     Thread_Locked(
-        Element_get(Element_getElement(name))->dims.cornerRadius = radius;
+        Element_get(handle)->dims.cornerRadius = radius;
     )
 }
 
 static void gui_processDebug() {
-    const Element* gameBoard = Element_get(Element_getElement("game board"));
+    const Element* gameBoard = Element_get(*Element_getElement("game board"));
     const Element* parent = Element_get(gameBoard->parentElement);
     assert(strcmp(parent->name, "GUI_ROOT") == 0);
 }
@@ -230,37 +221,36 @@ void gui_onKeyPressCallback(GUI_onKeyPressAction action) {
     )
 }
 
-bool gui_isActive(const char* name) {
+bool gui_isActive(ElementHandle handle) {
     bool status = false;
     Thread_Locked(
-        status = Element_get(Element_getElement(name))->flags.isActive;
+        status = Element_get(handle)->flags.isActive;
     )
     return status;
 }
 
-bool gui_wasClicked(const char* name) {
+bool gui_wasClicked(ElementHandle handle) {
     bool clicked = false;
     Thread_Locked(
-        clicked = Element_get(Element_getElement(name))->flags.wasClicked;
+        clicked = Element_get(handle)->flags.wasClicked;
     )
     return clicked;
 }
 
-bool gui_wasContentChanged(const char* name) {
+bool gui_wasContentChanged(ElementHandle handle) {
     bool updated = false;
     Thread_Locked(
-        Element* curr = Element_get(Element_getElement(name));
+        Element* curr = Element_get(handle);
+
         updated = curr->flags.wasContentChanged;
         curr->flags.wasContentChanged = false;
     )
     return updated;
 }
 
-void gui_delete(const char* name) {
+void gui_delete(ElementHandle handle) {
     Thread_Locked(
-        const ElementHandle found = Element_getElement(name);
-        if (Element_isNullHandle(found)) return;
-        Element_delete(found);
+        Element_delete(handle);
     )
 }
 
@@ -474,6 +464,10 @@ static bool Engine_processInputRec(ElementHandle elementHandle, GuiState *render
         return true;
     }
     return false;
+}
+
+ElementHandle* gui_get(const char* name) {
+    return Element_getElement(name);
 }
 
 void gui_charCallback(GLFWwindow* window, const unsigned int codepoint) {

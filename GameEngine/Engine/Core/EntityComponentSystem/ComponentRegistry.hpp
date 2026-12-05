@@ -13,9 +13,11 @@
 #include <sstream>
 
 #include "Entity.hpp"
+#include "GuiInterface.h"
 #include "DataStorage/HashMap.hpp"
 #include "Debug/Assert.hpp"
 #include "Debug/Exception.hpp"
+#include "Meta/Types.hpp"
 #include "Meta/TypeSet.hpp"
 #include "Utils/Debug/Logger.hpp"
 
@@ -108,7 +110,7 @@ namespace ggm {
                     [&] {
                         constexpr ComponentId id = ComponentIndex<Components>;
                         using T = ComponentType<id>;
-                        if (bits[id]) out << typeid(T).name() << ' ';
+                        if (bits[id]) out << Types::name<T>() << ' ';
                     }(), ...
                 );
 
@@ -170,6 +172,9 @@ namespace ggm {
             static constexpr i16 EMPTY_MAPPING = -1;
 
             Archetype() {
+                static u64 count = 0;
+                ++count;
+                gui_setTextF(*gui_get("archetype_counter"), "Active archetypes: %zu", count);
                 std::ranges::fill(mMappings, EMPTY_MAPPING);
             }
 
@@ -223,7 +228,7 @@ namespace ggm {
 
                 out.updateSignature();
 
-                Logger::debug({"Created new Archetype with signature {} and types\n [ {}]", out.getSignature().bits, out.getSignature().getTypeNames()});
+                Logger::debug({"Created new Archetype with signature {} and types\n [{}]", out.getSignature().bits, out.getSignature().getTypeNames()});
                 return out;
             }
 

@@ -117,7 +117,7 @@ do {\
     *_CHashTable_getFreeHashIndexSlot((pTable), (byte*) &(key)) = index;\
 } while (0)
 
-#define CHashTable_get(pTable, pKey) ({auto CONCAT(key, __LINE__) = pKey; (typeof(pTable)) _CHashTable_get((pTable), (byte*)&(CONCAT(key, __LINE__)));})
+#define CHashTable_get(pTable, pKey) ({auto CONCAT(key, __LINE__) = pKey; typeof(pTable) CONCAT(it, __LINE__) = _CHashTable_get((pTable), (byte*)&(CONCAT(key, __LINE__))); CONCAT(it, __LINE__) ? &CONCAT(it, __LINE__)->value : nullptr;})
 
 #define CHashTable_len(pTable) ((pTable)?_CHashTable_getHeader(pTable)->size:0)
 #define CHashTable_isEmpty(pTable) ((pTable)?CHashTable_len(pTable)==0:true)

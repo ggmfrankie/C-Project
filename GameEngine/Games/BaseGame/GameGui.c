@@ -138,7 +138,7 @@ static void generateMainMenuGui(Element* guiRoot) {
 static void updatePosDisplay(float normPos, float absPos) {
     char buf[64];
     snprintf(buf, sizeof(buf), "Normalized: %f, Absolute: %f", normPos, absPos);
-    gui_setText("posDisplay", buf);
+    gui_setText(*gui_get("posDisplay"), buf);
 }
 
 static ElementHandle TestElement() {

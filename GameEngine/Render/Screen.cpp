@@ -62,9 +62,6 @@ namespace ggm {
         glfwSetWindowRefreshCallback(mWindowHandle, gui_refreshCallback);
 
         InputHandler::init(mWindowHandle);
-
-        Assert::check(mScene);
-        mScene->init();
     }
 
     void Screen::render() const noexcept {
@@ -83,6 +80,7 @@ namespace ggm {
     void Screen::attachScene(IScene *scene) {
         Assert::check(scene != nullptr);
         mScene = scene;
+        mScene->init();
     }
 
     GLFWwindow* Screen::getWindowHandle() const {

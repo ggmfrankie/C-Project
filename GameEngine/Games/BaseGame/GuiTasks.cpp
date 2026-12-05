@@ -11,12 +11,15 @@
 
 
 extern "C" void update_setFovHighlight(void* data) {
+    ElementHandle* seventy = gui_get("btn_fov_70");
+    ElementHandle* ninety = gui_get("btn_fov_90");
+    if (!seventy) return;
     if (const float fov = *static_cast<float *>(data); fov == 70.0f) {
-        gui_setColor("btn_fov_70", 0.3, 0.2, 0.2);
-        gui_resetColor("btn_fov_90");
+        gui_setColor(*seventy, 0.3, 0.2, 0.2);
+        gui_resetColor(*ninety);
     } else {
-        gui_resetColor("btn_fov_70");
-        gui_setColor("btn_fov_90", 0.3, 0.2, 0.2);
+        gui_resetColor(*seventy);
+        gui_setColor(*ninety, 0.3, 0.2, 0.2);
     }
     delete static_cast<float *>(data);
 }
@@ -45,10 +48,10 @@ extern "C" void Engine_changeFOV(void* FOV) {
 }
 
 extern "C" void update_chessGame(void*) {
-    gui_setActive("start screen", true);
+    gui_setActive(*gui_get("start screen"), true);
 }
 
 extern "C" void TFE_gameCreate(void*) {
     TFE_newGame();
-    gui_setActive("TFE_board", true);
+    gui_setActive(*gui_get("TFE_board"), true);
 }

@@ -402,16 +402,16 @@ static void joinGame(const char* ip) {
 #endif
 
 static bool startChessGameTask(Element*) {
-    ElementHandle mainMenu = Element_getElement("start screen");
-    ElementHandle chessBoard = Element_getElement("game board");
+    ElementHandle mainMenu = *Element_getElement("start screen");
+    ElementHandle chessBoard = *Element_getElement("game board");
     Element_setActive(mainMenu, false);
     Element_setActive(chessBoard, true);
     return true;
 }
 
 static void showWinnerScreen(const bool winner) {
-    gui_delete("end screen");
-    ElementHandle colorDisplay = Element_getElement("color display");
+    gui_delete(*gui_get("end screen"));
+    ElementHandle colorDisplay = *Element_getElement("color display");
     Element_setColor(colorDisplay, winner ? COLOR_WHITE : COLOR_GRAY);
     Element_setText(colorDisplay, winner ? "White won" : "Black won");
 }
@@ -712,14 +712,14 @@ static void chess_loadTextures() {
 
 static bool createGame(Element* self) {
     createChessBoard(self->elementData.ptr);
-    gui_setActive("start screen", false);
+    gui_setActive(*gui_get("start screen"), false);
     return false;
 }
 
 static bool closeGame(Element*) {
     resetBoard(nullptr);
-    gui_delete("game board");
-    gui_setActive("start screen", true);
+    gui_delete(*gui_get("game board"));
+    gui_setActive(*gui_get("start screen"), true);
     return false;
 }
 
@@ -922,5 +922,5 @@ static void createEndScreen(Element* root) {
                 })
             )
     );
-    gui_setActive("end screen", false);
+    gui_setActive(*gui_get("end screen"), false);
 }

@@ -123,7 +123,9 @@ namespace ggmTanks {
 
         handleImpacts(registry);
 
-        if (gui_wasClicked("terrain_reload")) {
+        const ElementHandle* handle = gui_get("terrain_reload");
+
+        if (handle && gui_wasClicked(*handle)) {
             mHeightmap = generateRandomHeightmap(mWidth);
             mMeshDirty = true;
         }

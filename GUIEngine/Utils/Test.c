@@ -287,14 +287,14 @@ static void Test_hashTable() {
          "new map should be empty");
 
     CHashTable_insert(map, "one", 1);
-    TEST(CHashTable_get(map, "one")->value == 1,
+    TEST(*CHashTable_get(map, "one") == 1,
          "map['one'] expected 1, got %d",
-         CHashTable_get(map, "one")->value);
+         *CHashTable_get(map, "one"));
 
     CHashTable_insert(map, "two", 2);
-    TEST(CHashTable_get(map, "two")->value == 2,
+    TEST(*CHashTable_get(map, "two") == 2,
          "map['two'] expected 2, got %d",
-         CHashTable_get(map, "two")->value);
+         *CHashTable_get(map, "two"));
 
     TEST(CHashTable_len(map) == 2,
          "mapLen expected 2, got %zu",
@@ -331,20 +331,20 @@ static void Test_hashTable() {
              "value for key '%s' should not be nullptr",
              keys[i]);
 
-        TEST(value->value == i * 3,
+        TEST(*value == i * 3,
              "value for key '%s' expected %d got %d",
              keys[i],
              i * 3,
-             value ? value->value : -1);
+             value ? *value : -1);
     }
 
-    TEST(CHashTable_get(map, "one")->value == 1,
+    TEST(*CHashTable_get(map, "one") == 1,
          "map['one'] changed after growth, got %d",
-         CHashTable_get(map, "one")->value);
+         *CHashTable_get(map, "one"));
 
-    TEST(CHashTable_get(map, "two")->value == 2,
+    TEST(*CHashTable_get(map, "two") == 2,
          "map['two'] changed after growth, got %d",
-         CHashTable_get(map, "two")->value);
+         *CHashTable_get(map, "two"));
 
 
     //------------------------------------------------------------------------//
@@ -415,7 +415,7 @@ static void Test_hashTable() {
              keys[i]);
 
         if (value) {
-            TEST(value->value == i * 3,
+            TEST(*value == i * 3,
                  "key '%s' changed value after deletion",
                  keys[i]);
         }
@@ -466,11 +466,11 @@ static void Test_hashTable() {
              keys[i]);
 
         if (value) {
-            TEST(value->value == i * 3,
+            TEST(*value == i * 3,
                  "remaining key '%s' has wrong value: expected %d got %d",
                  keys[i],
                  i * 3,
-                 value->value);
+                 *value);
         }
     }
 
@@ -485,7 +485,7 @@ static void Test_hashTable() {
     TEST(CHashTable_get(map, "reinserted") != nullptr,
          "reinserted key should be found");
 
-    TEST(CHashTable_get(map, "reinserted")->value == 12345,
+    TEST(*CHashTable_get(map, "reinserted") == 12345,
          "reinserted key has wrong value");
 
     CHashTable_insert(map, "another", 54321);
@@ -493,7 +493,7 @@ static void Test_hashTable() {
     TEST(CHashTable_get(map, "another") != nullptr,
          "second reinserted key should be found");
 
-    TEST(CHashTable_get(map, "another")->value == 54321,
+    TEST(*CHashTable_get(map, "another") == 54321,
          "second reinserted key has wrong value");
 
 
@@ -531,7 +531,7 @@ static void Test_hashTable() {
     TEST(CHashTable_get(map, "after-empty") != nullptr,
          "key inserted into emptied table should be found");
 
-    TEST(CHashTable_get(map, "after-empty")->value == 999,
+    TEST(*CHashTable_get(map, "after-empty") == 999,
          "key inserted into emptied table has wrong value");
 
 

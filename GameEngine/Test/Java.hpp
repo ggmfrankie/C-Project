@@ -17,7 +17,7 @@ using String = std::string;
 
 inline struct {
     struct {
-        void println(String s = "");
+        //void println(String s = "");
     } out;
 } System;
 
@@ -39,7 +39,7 @@ package spam {
         }
 
         public void print() {
-            System.out.println(name);
+            //System.out.println(name);
         }
     };
 } // spam

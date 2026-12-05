@@ -145,7 +145,7 @@ namespace ggm {
         else if (InputHandler::isKeyDown(Key::SPACE)) cameraMovement.y = 1;
 
         if (InputHandler::isKeyPressed(Key::ESCAPE)) {
-            gui_toggleVisible("Home Screen");
+            gui_toggleVisible(*gui_get("Home Screen"));
             toggle(guiMode);
             toggleCursorMode(mScreen->getWindowHandle(), guiMode);
         }
@@ -164,7 +164,7 @@ namespace ggm {
         if (frameTimeSum > 0.5) {
             char fps[64];
             sprintf(fps, "%.2lf", frames/frameTimeSum);
-            gui_setText("fps display", fps);
+            gui_setText(*gui_get("fps display"), fps);
 
             frameTimeSum = 0.0;
             frames = 0;

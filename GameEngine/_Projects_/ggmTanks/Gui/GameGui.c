@@ -5,10 +5,10 @@
 #include "GameGui.h"
 
 #include "GuiColors.h"
-#include "GLFW/glfw3.h"
 
 #include "GUI/GuiElement/GuiElement.h"
 #include "GuiCallbacks.hpp"
+#include "GUI/GuiElement/ElementTypes/ScrollArea.h"
 #include "GUI/GuiElement/ElementTypes/TextField.h"
 
 static ElementHandle ggmTanks_simpleButton(const char* text, const char* name, bool (*onClick)(Element* element), const char* icon) {
@@ -43,17 +43,54 @@ static ElementHandle ggmTanks_simpleButton(const char* text, const char* name, b
     );
 }
 
-void ggmTanks_createDebugMenu(Element* root) {
-    gui_addTextures(
-        "Icons/WhiteX.png",
-        "Pointer Schematic.png",
-        "Icons/RefreshIcon.png",
-        "Icons/DebugIcon.png",
-        "Icons/DebugBug.png"
-    );
-
-    Element_addChildren(root,
+static ElementHandle ggmTanks_simpleDisplay(const char* text, const char* name) {
+    return Element_new((ElementSettings){
+        .color = GUI_COLOR_GRAYSCALE(0.190),
+        .padding = {5, 5, 5, 5},
+        .childGap = 5,
+        .cornerRadius = 7,
+        .layoutDirection = LAYOUT_RIGHT,
+        .transparency = .4
+    },
         Element_new((ElementSettings){
+            .color = GUI_COLOR_GRAYSCALE(0.230),
+            .cornerRadius = 5,
+            .padding = {5,5,5,7},
+            .text = text,
+            .textColor = GUI_COLOR_LIGHTGRAY1,
+            .transparency = 1,
+            .notSelectable = true,
+            .name = name,
+        })
+    );
+}
+
+static ElementHandle ggmTanks_debugStats() {
+    return Element_new((ElementSettings){
+            .cornerRadius = 10,
+            .color = GUI_COLOR_GRAYSCALE(0.130),
+            .childGap = 10,
+            .padding = {10, 10, 10, 10},
+            .draggable = true,
+            .posMode = POS_RELATIVE,
+            .transparency = 0.10,
+            .pos = {400, 0},
+            .name = "debug_stats"
+        },
+            Element_new((ElementSettings){
+                .transparency = 1.0,
+                .text = "Debug Stats",
+                .textColor = GUI_COLOR_LIGHTGRAY1,
+                .notSelectable = true
+            }),
+
+            ggmTanks_simpleDisplay("Active archetypes: 0", "archetype_counter")
+
+        );
+}
+
+static ElementHandle ggmTanks_debugControls() {
+    return Element_new((ElementSettings){
             .cornerRadius = 10,
             .color = GUI_COLOR_GRAYSCALE(0.130),
             .childGap = 10,
@@ -72,6 +109,7 @@ void ggmTanks_createDebugMenu(Element* root) {
             ggmTanks_simpleButton("Toggle debug view", nullptr, ggmTanks_onClick_toggleDebugView, "Icons/DebugIcon.png"),
             ggmTanks_simpleButton("Reload Terrain", "terrain_reload", nullptr, "Icons/RefreshIcon.png"),
             ggmTanks_simpleButton("Close Window", nullptr, ggmTanks_onClick_closeWindow, "Icons/WhiteX.png"),
+
             TextField_new((ElementSettings){
                 .color = GUI_COLOR_GRAYSCALE(0.190),
                 .grow = true,
@@ -80,6 +118,64 @@ void ggmTanks_createDebugMenu(Element* root) {
                 .cornerRadius = 7,
                 .textColor = GUI_COLOR_LIGHTGRAY1,
             }, nullptr)
-        )
+        );
+}
+
+void ggmTanks_createDebugMenu(Element* root) {
+    gui_addTextures(
+        "Icons/WhiteX.png",
+        "Pointer Schematic.png",
+        "Icons/RefreshIcon.png",
+        "Icons/DebugIcon.png",
+        "Icons/DebugBug.png"
     );
+
+    Element_addChildren(root,
+        ggmTanks_debugControls(),
+        ggmTanks_debugStats()
+    );
+}
+
+ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[static n]) {
+    const ElementHandle* it = Element_getElement("debug_stats");
+    Element* parent = Element_get(*it);
+
+    const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", "archetype_counter");
+
+    const ElementHandle archetypeHandle = Element_new((ElementSettings){
+            .cornerRadius = 10,
+            .color = GUI_COLOR_GRAYSCALE(0.130),
+            .childGap = 10,
+            .padding = {10, 10, 10, 10},
+            .draggable = true,
+            .posMode = POS_RELATIVE,
+            .transparency = 0.10,
+            .pos = {400, 0}
+        },
+            Element_new((ElementSettings){
+                .transparency = 1.0,
+                .text = "Debug Stats",
+                .textColor = GUI_COLOR_LIGHTGRAY1,
+                .notSelectable = true
+            }),
+
+            entityCounterHandle
+        );
+
+    Element_addChildren(parent,
+        archetypeHandle
+    );
+
+    Element* archetype = Element_get(archetypeHandle);
+
+    for (size_t i = 0; i < n; ++i) {
+        Element_addChildren(archetype,
+            ggmTanks_simpleDisplay(componentNames[i], componentNames[i])
+        );
+    }
+
+    return (ArchetypeDisplayHandles){
+        .parent = archetypeHandle,
+        .entityCount = entityCounterHandle
+    };
 }

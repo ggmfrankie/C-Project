@@ -19,12 +19,11 @@ namespace ggmTanks {
 
     void TankGame::preInit(ggm::EngineContext&& e) {
         mContext = e;
-
-        e.screen->attachScene(&mScene);
     }
 
     void TankGame::postInit() {
         gui_init(mContext.screen->getWindowHandle(), mContext.screen->getWidth(), mContext.screen->getHeight(), ggmTanks_createDebugMenu);
+        mContext.screen->attachScene(&mScene);
         //glfwSetInputMode(mContext.screen->getWindowHandle(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     }
 

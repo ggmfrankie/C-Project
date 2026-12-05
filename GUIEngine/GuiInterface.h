@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include "GUI/GuiElement/ElementHandle.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,30 +31,34 @@ typedef void (*GUI_onKeyPressAction)(int key, int scancode, int action, int mods
     #define gui_addTextures(...) _gui_addTextures(__VA_ARGS__, nullptr)
     void gui_setTexture(Element* e, const char* name);
 
+    ElementHandle* gui_get(const char* name);
+
     void gui_charCallback(GLFWwindow*, unsigned int codepoint);
     void gui_keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
     void gui_cursorPositionCallback(GLFWwindow* window, double xPos, double yPos);
     void gui_resizeCallback(GLFWwindow *window, int width, int height);
     void gui_refreshCallback(GLFWwindow* window);
 
-    void gui_setActive(const char* name, bool b);
-    void gui_toggleVisible(const char* name);
+    void gui_setActive(ElementHandle handle, bool b);
+    void gui_toggleVisible(ElementHandle handle);
 
-    void gui_setText(const char* name, const char* text);
-    void gui_setTextF(const char* name, const char* fmt, ...);
+    void gui_setText(ElementHandle handle, const char* text);
 
-    void gui_getText(const char* name, char buff[], size_t maxSize);
+    void gui_setTextF(ElementHandle handle, const char* fmt, ...);
 
-    void gui_setColor(const char* name, float r, float g, float b);
-    void gui_resetColor(const char* name);
-    void gui_setCornerRadius(const char* name, int radius);
+    void gui_getText(ElementHandle handle, char buff[], size_t maxSize);
+
+    void gui_setColor(ElementHandle handle, float r, float g, float b);
+    void gui_resetColor(ElementHandle handle);
+    void gui_setCornerRadius(ElementHandle handle, int radius);
+
+    bool gui_isActive(ElementHandle handle);
+    bool gui_wasClicked(ElementHandle handle);
+    bool gui_wasContentChanged(ElementHandle handle);
+
+    void gui_delete(ElementHandle handle);
+
     void gui_onKeyPressCallback(GUI_onKeyPressAction action);
-
-    bool gui_isActive(const char* name);
-    bool gui_wasClicked(const char* name);
-    bool gui_wasContentChanged(const char* name);
-
-    void gui_delete(const char* name);
 
     void Engine_loop(void (*generateGUI)(Element* guiRoot));
 #ifdef __cplusplus

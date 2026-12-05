@@ -4,6 +4,7 @@
 
 #pragma once
 #include <concepts>
+#include <ggmdef.hpp>
 
 namespace ggm {
     template<typename... Ts>

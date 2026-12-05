@@ -189,6 +189,7 @@ add_executable(C-Project
         GameEngine/Utils/DataStorage/LookupTable.hpp
         GameEngine/_Projects_/ggmTanks/Tank/Tank.cpp
         GameEngine/_Projects_/ggmTanks/Tank/Tank.hpp
+        GameEngine/Utils/Meta/Types.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

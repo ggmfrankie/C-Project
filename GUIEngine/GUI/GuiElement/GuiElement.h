@@ -6,6 +6,7 @@
 #include "GuiTypes.h"
 #include "IO/Tasks.h"
 #include "ElementTypes.h"
+#include "ElementHandle.h"
 
 #include "Utils/Math/Vector.h"
 #include "GUI/Drawing/Text.h"
@@ -53,9 +54,7 @@ typedef struct {
     Line* aLines;
 } Cache;
 
-typedef struct ElementHandle {
-    ssize_t ID;
-} ElementHandle;
+
 
 #define ELEMENT_HANDLE_NULL (ElementHandle){.ID = -1}
 
@@ -211,7 +210,7 @@ void Element_setOnClickCallback(Element* element, bool (*onClick)(Element* eleme
 void Element_setOnHoverCallback(Element* element, bool (*onHover)(Element* element));
 void Element_setBoundingBox(Element* element, bool (*isMouseOver)(const Element *element, Vec2f mousePos));
 
-ElementHandle Element_getElement(const char *name);
+ElementHandle* Element_getElement(const char* name);
 void Element_setText_ptr(Element* self, const char* text);
 void Element_setText(ElementHandle selfHandle, const char* text);
 void Element_setTextF(ElementHandle selfHandle, const char* fmt, ...);

@@ -10,6 +10,13 @@ extern "C" {
 
 void ggmTanks_createDebugMenu(Element* root);
 
+typedef struct {
+    ElementHandle parent;
+    ElementHandle entityCount;
+} ArchetypeDisplayHandles;
+
+ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[static n]);
+
 #ifdef __cplusplus
 }
 #endif

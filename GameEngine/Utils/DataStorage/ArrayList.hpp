@@ -10,6 +10,7 @@
 #include <utility>
 #include <span>
 
+#include "LazyStream.hpp"
 #include "../ggmdef.hpp"
 #include "Debug/Assert.hpp"
 #include "Debug/Exception.hpp"
@@ -232,6 +233,10 @@ namespace ggm {
         template<typename Self>
         constexpr auto end(this Self&& self) {
             return self.mData + self.mSize;
+        }
+
+        constexpr auto stream() {
+            return LazyStream {*this};
         }
     };
 } // ggm

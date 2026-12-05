@@ -11,12 +11,17 @@
 #include "String.hpp"
 #include "Debug/Assert.hpp"
 #include <cassert>
+#include <iterator>
+
+#include "Memory/Memory.hpp"
 
 namespace ggm {
     class String;
 
     class StringView {
         using Iterator = const char*;
+
+        static constexpr u64 npos = std::numeric_limits<u64>::max();
 
         const char* mData = nullptr;
         u64 mSize = 0;
@@ -62,6 +67,11 @@ namespace ggm {
             return mSize;
         }
 
+        constexpr StringView substring(u64 start, u64 end) const {
+            Assert::check(start < end);
+            return {mData + start, end - start};
+        }
+
         constexpr void removePrefix(u64 length) {
             Assert::check(mSize >= length);
             mData += length;
@@ -78,13 +88,13 @@ namespace ggm {
         }
 
         template<u64 N>
-        constexpr void removePrefix(const char (&prefix)[N+1]) {
-            const char* it = mData + N;
+        constexpr void removePrefix(const char (&prefix)[N]) {
+            const char* it = mData + (N-1);
 
-            Assert::check((it - begin()) >= N);
+            Assert::check((it - begin()) >= N-1);
 
-            if (memcmp(mData, prefix, N) > 0) return;
-            mData += N;
+            if (not Memory::equals(mData, prefix, N-1)) return;
+            mData += (N-1);
         }
 
         constexpr void removePostfix(u64 length) {
@@ -98,18 +108,32 @@ namespace ggm {
 
             Assert::check((end() - it) > len);
 
-            if (memcmp(it, postfix, len) > 0) return;
+            if (not Memory::equals(it, postfix, len)) return;
             mSize -= len;
         }
 
         template<u64 N>
-        constexpr void removePostfix(const char (&prefix)[N+1]) {
-            const char* it = mData + mSize-1 - N;
+        constexpr void removePostfix(const char (&prefix)[N]) {
+            const char* it = mData + mSize-1 - (N-1);
 
-            Assert::check((end() - it) > N);
+            Assert::check((end() - it) > N-1);
 
-            if (memcmp(it, prefix, N) > 0) return;
-            mSize -= N;
+            if (not Memory::equals(it, prefix, N-1)) return;
+            mSize -= (N-1);
+        }
+
+        template<u64 N>
+        constexpr u64 find(const char (&pattern)[N]) const {
+            for (Iterator it = begin(), last = end()- N-1; it != last; ++it) {
+                if (Memory::equals(it, pattern, N-1)) return it - begin();
+            }
+            return npos;
+        }
+
+        template<u64 N>
+        constexpr u64 findAfter(const char (&pattern)[N]) const {
+            auto pos = find(pattern);
+            return pos == npos ? npos : pos + N-1;
         }
 
         constexpr friend std::ostream& operator<<(std::ostream& os, const StringView& sv) {
