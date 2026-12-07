@@ -7,11 +7,14 @@
 #include "Engine/Core/EntityComponentSystem/ComponentRegistry.hpp"
 #include "Engine/Core/EntityComponentSystem/Core/Camera2D.hpp"
 #include "Games/Scene/IScene.hpp"
+#include "Tank/Tank.hpp"
 #include "Terrain/Terrain.hpp"
 
 namespace ggmTanks {
     class BattleScene : public ggm::IScene {
         Registry mComponentRegistry {};
+
+        Tank mTank {};
         Terrain mTerrain;
 
         ggm::Camera2D mCamera {};

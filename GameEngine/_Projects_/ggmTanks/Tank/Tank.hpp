@@ -7,9 +7,12 @@
 
 namespace ggmTanks {
     class Tank {
-        Registry& mRegistry;
+        ggm::Entity mBody;
+        ggm::Entity mTurret;
 
     public:
-        explicit Tank(Registry& registry);
+        explicit Tank();
+
+        void registerEntities(Registry& registry);
     };
 } // ggm

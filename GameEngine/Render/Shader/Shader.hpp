@@ -66,20 +66,10 @@ namespace ggm {
         struct ConstStr {
             char value[N]{};
 
-            explicit consteval ConstStr(const char (&str)[N]) {
+            constexpr ConstStr(const char (&str)[N]) {
                 std::copy_n(str, N, value);
             }
         };
-
-        template<size_t N>
-        static consteval uint32_t fnv1a(const char (&s)[N]) {
-            uint32_t hash = 2166136261u;
-            for (size_t i = 0; i < N - 1; ++i) {
-                hash ^= static_cast<uint32_t>(s[i]);
-                hash *= 16777619u;
-            }
-            return hash;
-        }
 
         /** @brief Sets the specified uniform to the value.
          *  Extracts uniform location once and caches it inside a static variable. Each invocation generates a unique instance.
@@ -87,9 +77,9 @@ namespace ggm {
          *  Uses the current file to generate a unique key to force unique functions per translation unit
          */
 
-#define setUniform(Name, Value) setUniform_T<ggm::Shader::ConstStr{Name}, ggm::Shader::fnv1a(__FILE__)>(Value)
+#define setUniform(Name, Value) setUniform_T<Name, __FILE__>(Value)
 
-        template<ConstStr Name, uint32_t ID, typename V>
+        template<ConstStr Name, ConstStr File, typename V>
         void setUniform_T(V value) {
             using enum UniformType;
             const static Uniform u = getUniform(Name.value);

@@ -36,6 +36,7 @@ namespace ggmTanks {
         );
 
         mTerrain.registerMesh(mComponentRegistry);
+        mTank.registerEntities(mComponentRegistry);
 
         MeshLoader2D::load(mComponentRegistry);
         TextureLoader::load(mComponentRegistry);
