@@ -96,7 +96,7 @@ namespace ggm {
 
             constexpr auto typeCheck = [](UniformType a, UniformType b) {
                 if (a == Unknown and b == Unknown or a == b) return true;
-                Logger::error({"[Warning] Uniform type '{}' not matching with Uniform type '{}' in shader program", a, b});
+                Logger::error({"Uniform type '{}' not matching with Uniform type '{}' in shader program", a, b});
             };
 
             if constexpr (std::is_same_v<V, float>) {
@@ -132,12 +132,12 @@ namespace ggm {
             } else if constexpr (std::is_same_v<V, Matrix3f>) {
 
                 static bool _ = typeCheck(u.type, Mat3);
-                static_assert(false, "Unsupported uniform type");
+                static_assert(false, "Unsupported uniform type (too lazy)");
 
             } else if constexpr (std::is_same_v<V, Matrix4f>) {
 
                 static bool _ = typeCheck(u.type, Mat4);
-                glUniformMatrix4fv(u.location,1, false, value.getDataPtr());
+                glUniformMatrix4fv(u.location, 1, false, value.getDataPtr());
 
             } else {
                 static_assert(false, "Unsupported uniform type");
@@ -150,8 +150,8 @@ namespace ggm {
             UniformType type;
         };
 
-        FileIO::Path mVertPath{};
-        FileIO::Path mFragPath{};
+        FileIO::Path mVertPath {};
+        FileIO::Path mFragPath {};
         std::unordered_map<std::string, Uniform> mUniformLocationMap{};
         GLuint mProgramId = 0;
         GLuint mVertexId = 0;
