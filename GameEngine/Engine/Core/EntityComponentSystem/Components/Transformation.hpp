@@ -11,5 +11,3 @@ namespace ggm {
         Vector2f position;
     };
 }
-
-
