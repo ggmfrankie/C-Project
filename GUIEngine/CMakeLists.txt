@@ -101,7 +101,7 @@ add_library(GUI STATIC
         Utils/DataStructures/Hashing/CHashTable.h
         Utils/DataStructures/CInlineStack.h
         Utils/DataStructures/CInlineStack.c
-        GUI/GuiElement/ElementHandle.hpp
+        GUI/GuiElement/ElementHandle.h
 )
 
 set_target_properties(GUI PROPERTIES LINKER_LANGUAGE C)

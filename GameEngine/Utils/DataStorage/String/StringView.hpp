@@ -20,13 +20,12 @@ namespace ggm {
 
     class StringView {
         using Iterator = const char*;
-
-        static constexpr u64 npos = std::numeric_limits<u64>::max();
-
         const char* mData = nullptr;
         u64 mSize = 0;
 
     public:
+        static constexpr u64 npos = std::numeric_limits<u64>::max();
+
         constexpr StringView() = delete;
 
         constexpr StringView(const std::string& other) :
@@ -65,6 +64,11 @@ namespace ggm {
 
         constexpr u64 size() const {
             return mSize;
+        }
+
+        constexpr char at(u64 index) {
+            Assert::check(index < mSize);
+            return mData[index];
         }
 
         constexpr StringView substring(u64 start, u64 end) const {

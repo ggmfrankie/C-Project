@@ -4,15 +4,21 @@
 
 #include "AoC1.hpp"
 
+#include <assert.h>
+#include <complex>
 #include <iostream>
+#include <ranges>
 #include <map>
 #include <span>
 #include <string>
+#include <print>
+#include <fstream>
+
+#include "ggmdef.hpp"
+#include "DataStorage/String/StringView.hpp"
 
 namespace AoC {
-    int getMax(std::span<const short> nums) {
-
-    }
+    using namespace ggm;
 
     int getDistance(const std::string &pattern, const std::string &program) {
         const auto size = pattern.size();
@@ -28,5 +34,121 @@ namespace AoC {
         }
 
         return total;
+    }
+
+    std::string getPassword(const std::string& input, const size_t pwStart, const size_t pwLen) {
+        std::string out = input;
+
+        for (size_t curr = 0; out.size() < pwStart + pwLen; ++curr) {
+            std::cout << out << " " << curr <<'\n';
+            auto start = out.begin() + curr;
+            auto readPart = std::string_view {&*out.cbegin(), 2*curr +1};
+            std::cout << (readPart) << "\n\n";
+            out += (std::span{start, start + curr + 1} | std::views::reverse | std::ranges::to<std::string>());
+        }
+
+        return out.substr(pwStart-1, pwLen);
+    }
+
+    int sum(int i) {
+        return (i*(i+1))/2;
+    }
+
+    int invSum(int sum) {
+        return (std::sqrt(8*sum+1) - 1) / 2;
+    }
+
+    std::string getPasswordFast(const std::string& input, const size_t pwStart, const size_t pwLen) {
+        std::string out = input;
+        /**
+         *  required length = invSum(pwEnd) +
+         *
+         */
+
+        auto invSumV = invSum(pwStart + pwLen);
+        u64 size = invSumV * 2;
+        out.reserve(size);
+
+        int index = 0;
+
+        while (index <= size) {
+            auto start = out.begin() + index;
+            auto append = std::span{start, start + 2*index};
+            index += append.size();
+            out += append | std::views::reverse | std::ranges::to<std::string>();
+        }
+
+        size = out.size();
+
+        while (size < pwStart) {
+            index += 2;
+            size += index;
+        }
+
+        std::string pw {};
+        pw.reserve(pwLen);
+
+        return out;
+    }
+
+    i64 getId(std::ifstream& program, i64 start) {
+        i64 accumulator = start;
+
+        const auto getNum = [&](StringView line, u64 first) {
+            const char* curr = line.begin() + first;
+
+            while (std::isdigit(*curr) || *curr == '-') ++curr;
+            i64 num = 0;
+
+            //std::string_view numstr {line.begin() + first, curr};
+            std::from_chars(line.begin() + first, curr, num);
+
+            //std::println("\nLine: '{}'\n {} => {}", line, numstr, num);
+            return num;
+        };
+
+        const auto evalIf = [&](StringView line) {
+            if (const auto it = line.findAfter(" if "); it != StringView::npos) {
+                const char comparator = line.at(it + 4);
+
+                const i64 num = getNum(line, it + 6);
+
+                switch (comparator) {
+                    case '<':
+                        return accumulator < num;
+                    case '>':
+                        return accumulator > num;
+                    default:
+                        std::unreachable();
+                }
+            } else {
+                return true;
+            }
+        };
+
+        const auto adder = [&](StringView line) {
+            if (not evalIf(line)) return;
+
+            const i64 num = getNum(line, line.findAfter(" + "));
+            const i64 temp = num + accumulator;
+            std::println("Before: {}\n |{}| vs |{} + {}|\nAfter: {}", accumulator, std::string_view(line).substr(5), accumulator, num, temp);
+            accumulator = temp;
+        };
+
+        const auto subtractor = [&](std::string_view line) {
+            if (not evalIf(line)) return;
+
+            const i64 num = getNum(line, 6);
+            const i64 temp = num - accumulator;
+            std::println("Before: {}\n |{}| vs |{} - {}|\nAfter: {}", accumulator, line.substr(5), num, accumulator, temp);
+            accumulator = temp;
+        };
+
+        for (std::string line; std::getline(program, line);) {
+
+            if (line [6] == 'a') adder(line); else subtractor(line);
+        }
+
+        return accumulator;
     }
 }

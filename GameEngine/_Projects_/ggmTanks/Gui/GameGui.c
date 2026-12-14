@@ -136,7 +136,7 @@ void ggmTanks_createDebugMenu(Element* root) {
     );
 }
 
-ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[static n]) {
+ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]) {
     const ElementHandle* it = Element_getElement("debug_stats");
     Element* parent = Element_get(*it);
 

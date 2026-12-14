@@ -15,7 +15,7 @@ typedef struct {
     ElementHandle entityCount;
 } ArchetypeDisplayHandles;
 
-ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[static n]);
+ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]);
 
 #ifdef __cplusplus
 }
