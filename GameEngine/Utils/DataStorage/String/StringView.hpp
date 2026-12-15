@@ -58,6 +58,10 @@ namespace ggm {
             mSize(sv.size())
         {}
 
+        constexpr operator std::string_view() {
+            return {mData, mSize};
+        }
+
         constexpr const char* data() const {
             return mData;
         }
@@ -71,9 +75,13 @@ namespace ggm {
             return mData[index];
         }
 
-        constexpr StringView substring(u64 start, u64 end) const {
-            Assert::check(start < end);
-            return {mData + start, end - start};
+        constexpr StringView substr(u64 start) const {
+            return substr(start, mSize - start);
+        }
+
+        constexpr StringView substr(u64 start, u64 len) const {
+            Assert::check(mSize >= start + len, {"start: {}, len: {}, mSize: {}", start, len, mSize});
+            return {mData + start, len};
         }
 
         constexpr void removePrefix(u64 length) {

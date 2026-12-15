@@ -127,16 +127,22 @@ namespace AoC {
         };
 
         const auto adder = [&](StringView line) {
-            if (not evalIf(line)) return;
+            if (not evalIf(line)) {
+                std::println("Expression |{}| did not execute. (Acc was {})", line, accumulator);
+                return;
+            }
 
             const i64 num = getNum(line, line.findAfter(" + "));
             const i64 temp = num + accumulator;
-            std::println("Before: {}\n |{}| vs |{} + {}|\nAfter: {}", accumulator, std::string_view(line).substr(5), accumulator, num, temp);
+            std::println("Before: {}\n |{}| vs |{} + {}|\nAfter: {}", accumulator, line.substr(5), accumulator, num, temp);
             accumulator = temp;
         };
 
-        const auto subtractor = [&](std::string_view line) {
-            if (not evalIf(line)) return;
+        const auto subtractor = [&](StringView line) {
+            if (not evalIf(line)) {
+                std::println("Expression |{}| did not execute. (Acc was {})", line, accumulator);
+                return;
+            }
 
             const i64 num = getNum(line, 6);
             const i64 temp = num - accumulator;

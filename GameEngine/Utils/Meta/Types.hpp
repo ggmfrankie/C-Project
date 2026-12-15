@@ -14,11 +14,10 @@ namespace ggm::Types {
     }
 
     template<typename T>
-    consteval StringView name() {
+    constexpr StringView name() {
         constexpr StringView expression = Details::getExpression<T>();
         constexpr u64 index = expression.findAfter("T = ");
-        constexpr u64 last = expression.size()-1;
 
-        return expression.substring(index, last);
+        return expression.substr(index);
     }
 }
