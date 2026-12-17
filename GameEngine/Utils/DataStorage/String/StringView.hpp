@@ -70,7 +70,7 @@ namespace ggm {
             return mSize;
         }
 
-        constexpr char at(u64 index) {
+        constexpr char at(u64 index) const {
             Assert::check(index < mSize);
             return mData[index];
         }
