@@ -26,7 +26,7 @@ namespace ggm {
     public:
         static constexpr u64 npos = std::numeric_limits<u64>::max();
 
-        constexpr StringView() = delete;
+        constexpr StringView() = default;
 
         constexpr StringView(const std::string& other) :
             mData(other.data()),
@@ -80,7 +80,7 @@ namespace ggm {
         }
 
         constexpr StringView substr(u64 start, u64 len) const {
-            Assert::check(mSize >= start + len, {"start: {}, len: {}, mSize: {}", start, len, mSize});
+            if not consteval { Assert::check(mSize >= start + len, {"start: {}, len: {}, mSize: {}", start, len, mSize});}
             return {mData + start, len};
         }
 
@@ -136,7 +136,7 @@ namespace ggm {
 
         template<u64 N>
         constexpr u64 find(const char (&pattern)[N]) const {
-            for (Iterator it = begin(); it <= end() - N; ++it) {
+            for (Iterator it = begin(); it <= end() - (N-1); ++it) {
                 if (Memory::equals(it, pattern, N-1)) return it - begin();
             }
             return npos;

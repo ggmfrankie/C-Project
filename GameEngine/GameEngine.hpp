@@ -6,7 +6,7 @@
 #include <queue>
 
 #include "Engine/CommandRegistry.hpp"
-#include "Engine/Task.hpp"
+#include "Engine/EngineTask.hpp"
 
 #include "Render/Screen.hpp"
 
@@ -24,7 +24,7 @@ namespace ggm {
 
         void init();
 
-        void pushTask(const Task& t);
+        void pushTask(const EngineTask& t);
 
         Screen& getScreen();
 
@@ -43,6 +43,6 @@ namespace ggm {
 
         CommandRegistry mCommandRegistry;
 
-        std::deque<Task> mTasks{};
+        std::deque<EngineTask> mTasks{};
     };
 }

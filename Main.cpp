@@ -2,7 +2,7 @@
 // Created by ertls on 16.02.2026.
 //
 #include "EngineDefines.hpp"
-#include "Test.hpp"
+#include "Async/Coroutine.hpp"
 #include "Dependencies/JoltPhysics/Jolt/Jolt.h"
 #include "Engine/Core/EntityComponentSystem/ComponentRegistry.hpp"
 
@@ -10,10 +10,12 @@
 #include "GameEngine/Games/BaseGame/BaseGame.hpp"
 #include "GameEngine/Games/Game2D/Game2D.hpp"
 #include "GameEngine/Test/Test.hpp"
-#include "Meta/Types.hpp"
-#include "Utils/Test.h"
-#include "_Projects_/AoC/AoC1.hpp"
 #include "_Projects_/ggmTanks/TankGame.hpp"
+
+ggm::Task<void> testsdadas() {
+    std::printf("dsaf0");
+    return {};
+}
 
 #if 1
 int main() {

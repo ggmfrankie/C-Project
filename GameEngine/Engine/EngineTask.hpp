@@ -7,11 +7,11 @@
 #include <functional>
 
 namespace ggm {
-    class Task {
+    class EngineTask {
         std::function<void()> mFunction;
     public:
-        explicit Task(std::function<void()> fn);
-        ~Task() = default;
+        explicit EngineTask(std::function<void()> fn);
+        ~EngineTask() = default;
         void execute() const;
     };
 

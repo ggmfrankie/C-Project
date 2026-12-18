@@ -141,24 +141,21 @@ void ggmTanks_createDebugMenu(Element* root) {
 ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]) {
     const ElementHandle* it = Element_getElement("debug_stats");
     assert(it && "Parent 'debug_stats' screen is missing");
+    const ElementHandle parent = *it;
 
-    Element* parent = Element_get(*it);
-
-    const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", "archetype_counter");
+    const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr);
 
     const ElementHandle archetypeHandle = Element_new((ElementSettings){
             .cornerRadius = 10,
             .color = GUI_COLOR_GRAYSCALE(0.130),
             .childGap = 10,
             .padding = {10, 10, 10, 10},
-            .draggable = true,
-            .posMode = POS_RELATIVE,
             .transparency = 0.10,
             .pos = {400, 0}
         },
             Element_new((ElementSettings){
                 .transparency = 1.0,
-                .text = "Debug Stats",
+                .text = "Archetype",
                 .textColor = GUI_COLOR_LIGHTGRAY1,
                 .notSelectable = true
             }),
@@ -166,15 +163,13 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
             entityCounterHandle
         );
 
-    Element_addChildren(parent,
+    Element_addChildren(Element_get(parent),
         archetypeHandle
     );
 
-    Element* archetype = Element_get(archetypeHandle);
-
     for (size_t i = 0; i < n; ++i) {
-        Element_addChildren(archetype,
-            ggmTanks_simpleDisplay(componentNames[i], componentNames[i])
+        Element_addChildren(Element_get(archetypeHandle),
+            ggmTanks_simpleDisplay(componentNames[i], nullptr)
         );
     }
 

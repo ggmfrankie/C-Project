@@ -4,6 +4,8 @@
 
 #include "Test.hpp"
 
+#include <csetjmp>
+
 namespace {
     struct Int {
         int i;
@@ -50,6 +52,15 @@ namespace {
         };
     }
 
+    void hassanbelsa() {
+        jmp_buf buf;
+        try {
+            setjmp(buf);
+
+        } catch (...) {
+            longjmp(buf, 1);
+        }
+    }
 
 }
 

@@ -12,6 +12,6 @@ namespace ggm {
 
     public:
         DeferredShader(const std::string&  fileVert, const std::string&  fileFrag);
-        void compileAndLink() override;
+        void compileAndLink();
     };
 } // Render

@@ -249,6 +249,7 @@ bool gui_wasContentChanged(ElementHandle handle) {
 }
 
 void gui_delete(ElementHandle handle) {
+    if (handle.ID == 0) return;
     Thread_Locked(
         Element_delete(handle);
     )

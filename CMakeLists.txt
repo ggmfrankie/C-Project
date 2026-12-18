@@ -53,7 +53,7 @@ add_executable(C-Project
         GameEngine/Games/BaseGame/GameGui.h
         GUIEngine/GuiInterface.h
         GameEngine/Engine/Task.cpp
-        GameEngine/Engine/Task.hpp
+        GameEngine/Engine/EngineTask.hpp
         GameEngine/Games/BaseGame/GuiTasks.hpp
         GameEngine/Games/BaseGame/GuiTasks.cpp
         GameEngine/Engine/CommandRegistry.cpp
@@ -184,14 +184,16 @@ add_executable(C-Project
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.cpp
         GameEngine/Engine/Core/EntityComponentSystem/Core/Camera2D.hpp
         GameEngine/Utils/DataStorage/String/SStringView.hpp
-        GameEngine/_Projects_/AoC/AoC1.cpp
-        GameEngine/_Projects_/AoC/AoC1.hpp
         GameEngine/Utils/DataStorage/LookupTable.hpp
         GameEngine/_Projects_/ggmTanks/Tank/Tank.cpp
         GameEngine/_Projects_/ggmTanks/Tank/Tank.hpp
         GameEngine/Utils/Meta/Types.hpp
         GameEngine/Utils/DataStorage/Optional.hpp
         GameEngine/Utils/DataStorage/String/ConstString.hpp
+        GameEngine/Utils/Async/EventLoop.cpp
+        GameEngine/Utils/Async/EventLoop.hpp
+        GameEngine/Utils/Async/ThreadPool.cpp
+        GameEngine/Utils/Async/ThreadPool.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

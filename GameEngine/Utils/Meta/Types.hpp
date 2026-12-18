@@ -8,16 +8,21 @@
 namespace ggm::Types {
     namespace Details {
         template<typename T>
-        static constexpr StringView getExpression() {
+        static consteval StringView getExpression() {
             return __PRETTY_FUNCTION__;
         }
     }
 
     template<typename T>
-    constexpr StringView name() {
+    constexpr StringView name = [] consteval {
         constexpr StringView expression = Details::getExpression<T>();
         constexpr u64 index = expression.findAfter("T = ");
 
-        return expression.substr(index);
-    }
+        static_assert(expression.size() > 0);
+        static_assert(expression.find("T") != StringView::npos);
+        static_assert(expression.find("T =") != StringView::npos);
+        static_assert(expression.find("T = ") != StringView::npos);
+
+        return expression.substr(index, expression.size() - index);
+    }();
 }

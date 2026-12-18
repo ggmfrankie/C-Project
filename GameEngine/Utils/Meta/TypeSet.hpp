@@ -5,6 +5,7 @@
 #pragma once
 #include <concepts>
 #include <ggmdef.hpp>
+#include <array>
 
 namespace ggm {
     namespace Details {
@@ -34,11 +35,7 @@ namespace ggm {
         template<std::size_t index, typename... Ts>
         using GetTypeAt = GetTypeAtImpl<index, Ts...>::type;
 
-        template<typename... Ts>
-        constexpr bool AllUnique = [] consteval {
-            static_assert(AllUniqueImpl<Ts...>::value, "Type occurs more than once in type pack");
-            return true;
-        }();
+
 
         template<typename T, typename... Ts>
         static consteval u64 componentId() {
@@ -55,16 +52,22 @@ namespace ggm {
 
         template<u64 N, typename... Ts>
         static consteval std::array<const char*, N> getAllNames() {
-            std::array<const char*, N> out;
+            std::array<const char*, N> out {};
             (
-                (out[Details::componentId<std::remove_cvref_t<Ts>, Ts...>()] = Types::name<Ts>()), ...
+                (out[Details::componentId<std::remove_cvref_t<Ts>, Ts...>()] = Types::name<Ts>.data()), ...
             );
             return out;
         };
     }
 
     template<typename... Ts>
-        requires Details::AllUnique<Ts...>
+        constexpr bool AllUnique = [] consteval {
+            static_assert(Details::AllUniqueImpl<Ts...>::value, "Type occurs more than once in type pack");
+            return true;
+        }();
+
+    template<typename... Ts>
+        requires AllUnique<Ts...>
     struct TypeSet {
         static constexpr std::size_t size = sizeof...(Ts);
 
@@ -76,14 +79,13 @@ namespace ggm {
         template<typename Searched>
         static constexpr u64 index = Details::componentId<std::remove_cvref_t<Searched>, Ts...>();
 
-        template<u64 N>
-        static constexpr std::array<const char*, N> allNames = Details::getAllNames<sizeof...(Ts), Ts...>();
+        static constexpr auto allNames = Details::getAllNames<sizeof...(Ts), Ts...>();
 
         template<u64 index>
         using at = Details::GetTypeAt<index, Ts...>;
 
         template<typename... Inserted>
-            requires Details::AllUnique<Inserted...>
+            requires AllUnique<Inserted...>
         using insert = TypeSet<Ts..., Inserted...>;
     };
 

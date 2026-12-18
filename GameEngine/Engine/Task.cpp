@@ -2,11 +2,11 @@
 // Created by ertls on 02.03.2026.
 //
 //module ggm.Task;
-#include "Task.hpp"
+#include "EngineTask.hpp"
 
 namespace ggm {
-    void Task::execute() const {
+    void EngineTask::execute() const {
         mFunction();
     }
-    Task::Task(std::function<void()> fn): mFunction(std::move(fn)){}
+    EngineTask::EngineTask(std::function<void()> fn): mFunction(std::move(fn)){}
 } // ggm

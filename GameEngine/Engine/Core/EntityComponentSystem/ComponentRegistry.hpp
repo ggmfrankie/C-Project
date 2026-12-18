@@ -112,7 +112,7 @@ namespace ggm {
                     [&] {
                         constexpr ComponentId id = ComponentIndex<Components>;
                         using T = ComponentType<id>;
-                        if (bits[id]) out << Types::name<T>() << ' ';
+                        if (bits[id]) out << Types::name<T> << ' ';
                     }(), ...
                 );
 
@@ -165,10 +165,10 @@ namespace ggm {
             }
 
             void registerGuiComponent() {
-                auto& nameList = ComponentTypeList::allNames;
+                constexpr auto nameList = ComponentTypeList::allNames;
 
                 for (u64 i = 0; i < mSignature.size(); ++i) {
-                    if (mSignature[i]) mGui.nameList.push(nameList[i]);
+                    if (mSignature[i]) mGui.nameList.insert(nameList[i]);
                 }
 
                 mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
@@ -182,6 +182,11 @@ namespace ggm {
             struct Gui {
                 ArchetypeDisplayHandles mGuiHandles {};
                 ArrayList<const char*> nameList {};
+
+                Gui() = default;
+                Gui(const Gui&) = delete;
+                Gui(Gui&& other) noexcept : mGuiHandles(std::exchange(other.mGuiHandles, ArchetypeDisplayHandles{})), nameList(std::move(other.nameList)) {}
+                Gui& operator=(const Gui&) = delete;
 
                 ~Gui() {
                     gui_delete(mGuiHandles.parent);
@@ -203,8 +208,8 @@ namespace ggm {
             [[nodiscard]] ArrayList<ComponentVec>& getComponents() {
                 return mComponents;
             }
-
         public:
+
             [[nodiscard]] size_t getEntityCount() const {
                 assert(mEntities.size() == mEntityMappings.size());
                 return mEntities.size();
@@ -248,6 +253,7 @@ namespace ggm {
                 setMappings<std::remove_cvref_t<UsedComponents>...>(out.getMappings(), std::index_sequence_for<UsedComponents...>{});
 
                 out.updateSignature();
+                out.registerGuiComponent();
 
                 Logger::debug({"Created new Archetype with signature {} and types\n [{}]", out.getSignature().bits, out.getSignature().getTypeNames()});
                 return out;
@@ -272,6 +278,7 @@ namespace ggm {
                 // Make this a member
                 setMappings(out.getMappings(), signature);
                 out.updateSignature();
+                out.registerGuiComponent();
 
                 Logger::debug({"Created new Archetype from signature {} and types\n [{}]", signature.bits, out.getSignature().getTypeNames()});
                 return out;
@@ -414,11 +421,12 @@ namespace ggm {
 
             Archetype& destinationArchetype = getOrCreateArchetype(signatures.required);
 
+            using AddedTypes = CleanTypeSet<AddedComponents...>;
             std::tuple<AddedComponents...> addedComponents {std::forward<AddedComponents>(added)...};
 
             // Adding of the components to the destinationVector
             for (int i = 0; i < signatures.required.size(); ++i) {
-                if (!signatures.required[i]) continue;
+                if (not signatures.required[i]) continue;
 
                 if (signatures.transferable[i]) {
                     // Transfer the component from the sourceVector to the destinationVector
@@ -436,7 +444,7 @@ namespace ggm {
                     [&]<std::size_t... Is>(std::index_sequence<Is...>) {
                         (
                         [&]<std::size_t I>() {
-                            using T = GetTypeAt<I, AddedComponents...>;
+                            using T = AddedTypes::template at<I>;
 
                             if (ComponentIndex<T> != i) return false;
 

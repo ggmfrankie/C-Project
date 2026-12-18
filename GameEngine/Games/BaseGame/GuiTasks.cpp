@@ -27,7 +27,7 @@ extern "C" void update_setFovHighlight(void* data) {
 extern "C" void Engine_runCommand(void* commandString) {
     std::string s = {static_cast<char *>(commandString)};
     ggm::GameEngine::Get().pushTask(
-        ggm::Task( [s] {
+        ggm::EngineTask( [s] {
                 ggm::GameEngine::Get().getCommandRegistry().run(s);
             }
         )
@@ -38,7 +38,7 @@ extern "C" void Engine_runCommand(void* commandString) {
 extern "C" void Engine_changeFOV(void* FOV) {
     float fovValue = *static_cast<float*>(FOV);
     ggm::GameEngine::Get().pushTask(
-        ggm::Task( [fovValue] {
+        ggm::EngineTask( [fovValue] {
                 dynamic_cast<ggm::Scene3D&>(ggm::GameEngine::Get().getScreen().getScene()).getCamera().setFOV(fovValue);
                 auto* payload = new float(fovValue);
                 gui_pushUpdate(update_setFovHighlight, payload);

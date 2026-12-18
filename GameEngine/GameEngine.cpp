@@ -52,7 +52,7 @@ namespace ggm {
         mGame.postInit();
     }
 
-    void GameEngine::pushTask(const Task& t) {
+    void GameEngine::pushTask(const EngineTask& t) {
         mTasks.push_back(t);
     }
 
