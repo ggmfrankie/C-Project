@@ -4,6 +4,8 @@
 
 #include "GameGui.h"
 
+#include <assert.h>
+
 #include "GuiColors.h"
 
 #include "GUI/GuiElement/GuiElement.h"
@@ -138,6 +140,8 @@ void ggmTanks_createDebugMenu(Element* root) {
 
 ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]) {
     const ElementHandle* it = Element_getElement("debug_stats");
+    assert(it && "Parent 'debug_stats' screen is missing");
+
     Element* parent = Element_get(*it);
 
     const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", "archetype_counter");

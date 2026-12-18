@@ -13,6 +13,7 @@
 #include <string>
 #include <print>
 #include <fstream>
+#include <charconv>
 
 #include "ggmdef.hpp"
 #include "DataStorage/String/StringView.hpp"
@@ -97,7 +98,8 @@ namespace AoC {
         const auto getNum = [&](StringView line, u64 first) {
             const char* curr = line.begin() + first;
 
-            while (std::isdigit(*curr) || *curr == '-') ++curr;
+            if (*curr == '-') ++curr;
+            while (std::isdigit(*curr)) ++curr;
             i64 num = 0;
 
             //std::string_view numstr {line.begin() + first, curr};

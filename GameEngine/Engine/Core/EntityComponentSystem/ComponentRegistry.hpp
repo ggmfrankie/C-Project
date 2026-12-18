@@ -10,6 +10,7 @@
 #include <span>
 #include <variant>
 #include <format>
+#include <numbers>
 #include <sstream>
 
 #include "Entity.hpp"
@@ -20,6 +21,7 @@
 #include "Meta/Types.hpp"
 #include "Meta/TypeSet.hpp"
 #include "Utils/Debug/Logger.hpp"
+#include "_Projects_/ggmTanks/Gui/GameGui.h"
 
 namespace ggm {
     template<typename T, typename... Ts>
@@ -162,10 +164,29 @@ namespace ggm {
                 }
             }
 
+            void registerGuiComponent() {
+                auto& nameList = ComponentTypeList::allNames;
+
+                for (u64 i = 0; i < mSignature.size(); ++i) {
+                    if (mSignature[i]) mGui.nameList.push(nameList[i]);
+                }
+
+                mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
+            }
+
             TypeMapping mMappings;
             TypeSignature mSignature;
             ArrayList<ComponentVec> mComponents;
             ArrayList<Entity> mEntities;
+
+            struct Gui {
+                ArchetypeDisplayHandles mGuiHandles {};
+                ArrayList<const char*> nameList {};
+
+                ~Gui() {
+                    gui_delete(mGuiHandles.parent);
+                }
+            } mGui;
 
             HashMap<decltype(std::declval<Entity>().id()), size_t> mEntityMappings;
 
@@ -174,7 +195,8 @@ namespace ggm {
             Archetype() {
                 static u64 count = 0;
                 ++count;
-                gui_setTextF(*gui_get("archetype_counter"), "Active archetypes: %zu", count);
+                if (const ElementHandle* element = gui_get("archetype_counter")) gui_setTextF(*element, "Active archetypes: %zu", count);
+
                 std::ranges::fill(mMappings, EMPTY_MAPPING);
             }
 
@@ -216,7 +238,6 @@ namespace ggm {
                 Archetype out {};
 
                 auto& components = out.getComponents();
-                //components.reserve(sizeof...(UsedComponents));
 
                 // Add all the needed vectors that are required for this archetype
                 (components.insert(
@@ -331,7 +352,7 @@ namespace ggm {
             }
 
             bool isEmpty() const {
-                return  mEntities.isEmpty();
+                return mEntities.isEmpty();
             }
 
             std::optional<size_t> getIndex(const Entity& entity) {

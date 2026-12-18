@@ -190,6 +190,8 @@ add_executable(C-Project
         GameEngine/_Projects_/ggmTanks/Tank/Tank.cpp
         GameEngine/_Projects_/ggmTanks/Tank/Tank.hpp
         GameEngine/Utils/Meta/Types.hpp
+        GameEngine/Utils/DataStorage/Optional.hpp
+        GameEngine/Utils/DataStorage/String/ConstString.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

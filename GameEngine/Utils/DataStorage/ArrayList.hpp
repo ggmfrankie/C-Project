@@ -86,11 +86,26 @@ namespace ggm {
             mSize = capacity;
         }
 
-        constexpr ArrayList& operator=(const ArrayList& other) {
+        constexpr ArrayList& operator=(const ArrayList& other) noexcept {
             if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
 
             deallocate(mData);
             mData = allocate(other.mCapacity);
+
+            std::uninitialized_copy_n(other.mData, other.mSize, mData);
+
+            mSize = other.mSize;
+            mCapacity = other.mCapacity;
+
+            return *this;
+        }
+
+        constexpr ArrayList& operator=(std::initializer_list<T> other) noexcept {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
+
+            deallocate(mData);
+
+            mData = allocate(other.capacity());
 
             std::uninitialized_copy_n(other.mData, other.mSize, mData);
 
@@ -110,6 +125,17 @@ namespace ggm {
 
             return *this;
         }
+
+        /*
+        template<std::ranges::input_range Range>
+            requires (not std::is_lvalue_reference_v<Range>) && std::constructible_from<T, std::ranges::range_reference_t<Range>> && (not std::same_as<std::remove_cvref_t<Range>, ArrayList>)
+        constexpr ArrayList& operator=(Range&& range) {
+            if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);
+
+            deallocate(mData);
+
+        }
+        */
 
         constexpr ~ArrayList() {
             if constexpr (!std::is_trivially_copyable_v<T>) std::destroy_n(mData, mSize);

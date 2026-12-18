@@ -12,7 +12,5 @@ namespace ggmTanks {
 
     void Tank::registerEntities(Registry& registry) {
         mBody = registry.createEntity(MeshDataQuad{}, Transformation{.dimensions = {200, 20}, .position = {200, 200}}, TextureLocation{"Tanks/TurretBarrel.png"}, Color::RED);
-
-
     }
 } // ggm

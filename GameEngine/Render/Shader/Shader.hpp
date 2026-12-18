@@ -11,6 +11,7 @@
 #include <utility>
 #include <format>
 
+#include "DataStorage/String/ConstString.hpp"
 #include "Debug/Exception.hpp"
 #include "Debug/Logger.hpp"
 #include "Utils/Math/Matrix.hpp"
@@ -54,22 +55,14 @@ namespace ggm {
         [[nodiscard]] GLuint createFragmentShader(const std::string &shaderSource) const;
 
         GLuint createShader(const GLchar *code, int shaderType) const;
+
     public:
         explicit Shader(std::filesystem::path&& fileVert, std::filesystem::path&& fileFrag);
         void bind() const;
         void unbind() const;
 
-        virtual ~Shader();
-        virtual void compileAndLink();
-
-        template<size_t N>
-        struct ConstStr {
-            char value[N]{};
-
-            constexpr ConstStr(const char (&str)[N]) {
-                std::copy_n(str, N, value);
-            }
-        };
+        ~Shader();
+        void compileAndLink();
 
         /** @brief Sets the specified uniform to the value.
          *  Extracts uniform location once and caches it inside a static variable. Each invocation generates a unique instance.
@@ -85,7 +78,7 @@ namespace ggm {
             const static Uniform u = getUniform(Name.value);
 
             constexpr auto typeCheck = [](UniformType a, UniformType b) {
-                if (a == Unknown and b == Unknown or a == b) return true;
+                if (a == Unknown or b == Unknown or a == b) return true;
                 Logger::error({"Uniform type '{}' not matching with Uniform type '{}' in shader program", a, b});
             };
 

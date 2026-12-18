@@ -136,7 +136,7 @@ namespace ggm {
 
         template<u64 N>
         constexpr u64 find(const char (&pattern)[N]) const {
-            for (Iterator it = begin(), last = end()- N-1; it != last; ++it) {
+            for (Iterator it = begin(); it <= end() - N; ++it) {
                 if (Memory::equals(it, pattern, N-1)) return it - begin();
             }
             return npos;

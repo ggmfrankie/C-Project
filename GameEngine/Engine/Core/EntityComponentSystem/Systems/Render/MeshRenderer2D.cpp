@@ -59,7 +59,7 @@ namespace ggm::MeshRenderer2D {
         std::span<const Color> colors,
         std::span<const Transformation> transformations
     ) {
-        for (auto[mesh, texture, color, transformation] : std::views::zip(meshes, textures, colors, transformations)) {
+        for (auto&& [mesh, texture, color, transformation] : std::views::zip(meshes, textures, colors, transformations)) {
             drawMesh(mesh, texture, color, transformation);
         }
     }
@@ -69,7 +69,7 @@ namespace ggm::MeshRenderer2D {
         std::span<const Texture> textures,
         std::span<const Transformation> transformations
     ) {
-        for (auto[mesh, texture, transformation] : std::views::zip(meshes, textures, transformations)) {
+        for (auto&& [mesh, texture, transformation] : std::views::zip(meshes, textures, transformations)) {
             drawMesh(mesh, texture, Color::WHITE, transformation);
         }
     }
@@ -79,7 +79,7 @@ namespace ggm::MeshRenderer2D {
         std::span<const Color> colors,
         std::span<const Transformation> transformations
     ) {
-        for (auto[mesh, color, transformation] : std::views::zip(meshes, colors, transformations)) {
+        for (auto&& [mesh, color, transformation] : std::views::zip(meshes, colors, transformations)) {
             drawMesh(mesh, getDefaultTexture(), color, transformation);
         }
     }
