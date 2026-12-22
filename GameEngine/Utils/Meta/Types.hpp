@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include "DataStorage/String/ConstString.hpp"
 #include "DataStorage/String/StringView.hpp"
 
 namespace ggm::Types {
@@ -14,15 +15,13 @@ namespace ggm::Types {
     }
 
     template<typename T>
-    constexpr StringView name = [] consteval {
+    constexpr ConstStr name = [] consteval {
         constexpr StringView expression = Details::getExpression<T>();
         constexpr u64 index = expression.findAfter("T = ");
 
         static_assert(expression.size() > 0);
-        static_assert(expression.find("T") != StringView::npos);
-        static_assert(expression.find("T =") != StringView::npos);
-        static_assert(expression.find("T = ") != StringView::npos);
 
-        return expression.substr(index, expression.size() - index);
+        constexpr auto finalName = expression.substr(index, expression.size() - index);
+        return ConstStr<finalName.size()> {finalName.begin()};
     }();
 }

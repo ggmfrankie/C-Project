@@ -7,6 +7,8 @@
 #include <ggmdef.hpp>
 #include <array>
 
+#include "Print.hpp"
+
 namespace ggm {
     namespace Details {
         template<typename... Ts>
@@ -50,14 +52,17 @@ namespace ggm {
             throw "Component not found";
         }
 
-        template<u64 N, typename... Ts>
-        static consteval std::array<const char*, N> getAllNames() {
-            std::array<const char*, N> out {};
-            (
-                (out[Details::componentId<std::remove_cvref_t<Ts>, Ts...>()] = Types::name<Ts>.data()), ...
-            );
-            return out;
-        };
+        template<typename... Ts>
+        static consteval auto getAllNames() {
+            constexpr std::tuple all {
+                (Types::name<Ts>, ...)
+            };
+
+            //Print::Assert<std::tuple_size_v<decltype(all)> == sizeof...(Ts), "Tuple size does not match", std::tuple_size_v<decltype(all)>, sizeof...(Ts)>();
+
+            //static_assert(std::tuple_size_v<decltype(all)> == sizeof...(Ts));
+            return all;
+        }
     }
 
     template<typename... Ts>
@@ -79,7 +84,7 @@ namespace ggm {
         template<typename Searched>
         static constexpr u64 index = Details::componentId<std::remove_cvref_t<Searched>, Ts...>();
 
-        static constexpr auto allNames = Details::getAllNames<sizeof...(Ts), Ts...>();
+        static constexpr auto allNames = Details::getAllNames<Ts...>();
 
         template<u64 index>
         using at = Details::GetTypeAt<index, Ts...>;
@@ -98,7 +103,7 @@ namespace ggm {
         template<typename Searched>
         static constexpr bool contains = false;
 
-        static constexpr std::array<const char*, 0> allNames;
+        static constexpr std::tuple<> allNames {};
 
         template<typename Inserted>
         using insert = TypeSet<Inserted>;

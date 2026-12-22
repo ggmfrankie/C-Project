@@ -194,6 +194,9 @@ add_executable(C-Project
         GameEngine/Utils/Async/EventLoop.hpp
         GameEngine/Utils/Async/ThreadPool.cpp
         GameEngine/Utils/Async/ThreadPool.hpp
+        OtherProjects/C/AuD/AuD.cpp
+        GameEngine/Utils/Meta/Print.hpp
+        GameEngine/Utils/DataStorage/Tuple.hpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

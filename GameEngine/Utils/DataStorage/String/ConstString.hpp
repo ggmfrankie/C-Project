@@ -6,14 +6,31 @@
 #include <algorithm>
 
 #include "ggmdef.hpp"
+#include "StringView.hpp"
 
 namespace ggm {
     template<u64 N>
-        struct ConstStr {
+    struct ConstStr {
         char value[N]{};
 
         constexpr ConstStr(const char (&str)[N]) {
             std::copy_n(str, N, value);
+        }
+
+        explicit constexpr ConstStr(const char* str) {
+            std::copy_n(str, N, value);
+        }
+
+        constexpr operator StringView() const {
+            return StringView{value, N-1};
+        }
+
+        consteval const char* data() const {
+            return value;
+        }
+
+        friend std::ostream& operator<<(std::ostream& os, const ConstStr& str) {
+            return os.write(str.value, N-1);
         }
     };
 } // ggm

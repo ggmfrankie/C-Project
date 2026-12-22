@@ -165,13 +165,22 @@ namespace ggm {
             }
 
             void registerGuiComponent() {
+#if 0
                 constexpr auto nameList = ComponentTypeList::allNames;
 
-                for (u64 i = 0; i < mSignature.size(); ++i) {
-                    if (mSignature[i]) mGui.nameList.insert(nameList[i]);
-                }
+                [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+                    (
+                        [&] {
+                            if (mSignature[Is]) {
+                                mGui.nameList.insert(std::get<Is>(nameList).data());
+                            }
+                        }(),
+                        ...
+                    );
+                }(std::index_sequence_for<Components...>{});
 
                 mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
+#endif
             }
 
             TypeMapping mMappings;
@@ -267,7 +276,7 @@ namespace ggm {
                     (
                         [&] {
                             if (signature[Is]) {
-                                using T = std::tuple_element_t<Is, std::tuple<Components...>>;
+                                using T = ComponentTypeList::template at<Is>;
                                 components.insert(std::in_place_type<ArrayList<T>>);
                             }
                         }(),
