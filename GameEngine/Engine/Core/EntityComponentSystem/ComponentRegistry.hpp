@@ -165,7 +165,6 @@ namespace ggm {
             }
 
             void registerGuiComponent() {
-#if 0
                 constexpr auto nameList = ComponentTypeList::allNames;
 
                 [&]<std::size_t... Is>(std::index_sequence<Is...>) {
@@ -180,7 +179,6 @@ namespace ggm {
                 }(std::index_sequence_for<Components...>{});
 
                 mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
-#endif
             }
 
             TypeMapping mMappings;

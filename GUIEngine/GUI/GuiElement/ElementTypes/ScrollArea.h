@@ -22,6 +22,13 @@ typedef struct {
     float flexGrow;
 } ScrollAreaSettings;
 
-ElementHandle _ScrollArea_new(ScrollAreaSettings settings, ...);
+typedef struct {
+    ElementHandle frame;
+    ElementHandle contentArea;
+} ScrollArea;
+
+ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...);
+
+void ScrollArea_appendElement(const ScrollArea* scrollArea, ElementHandle handle);
 
 #define ScrollArea_new(...) _ScrollArea_new(__VA_ARGS__, (ElementHandle){-1})

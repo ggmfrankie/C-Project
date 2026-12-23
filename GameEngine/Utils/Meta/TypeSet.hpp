@@ -8,6 +8,7 @@
 #include <array>
 
 #include "Print.hpp"
+#include "DataStorage/Tuple.hpp"
 
 namespace ggm {
     namespace Details {
@@ -37,8 +38,6 @@ namespace ggm {
         template<std::size_t index, typename... Ts>
         using GetTypeAt = GetTypeAtImpl<index, Ts...>::type;
 
-
-
         template<typename T, typename... Ts>
         static consteval u64 componentId() {
             constexpr bool matches[] = {
@@ -55,7 +54,7 @@ namespace ggm {
         template<typename... Ts>
         static consteval auto getAllNames() {
             constexpr std::tuple all {
-                (Types::name<Ts>, ...)
+                Types::name<Ts>...
             };
 
             //Print::Assert<std::tuple_size_v<decltype(all)> == sizeof...(Ts), "Tuple size does not match", std::tuple_size_v<decltype(all)>, sizeof...(Ts)>();

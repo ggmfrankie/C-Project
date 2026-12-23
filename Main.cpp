@@ -25,7 +25,7 @@ int main() {
 
     ggm::Tuple a {1, 232, "asd"};
 
-    std::cout << a.frist();
+    std::cout << a.get<2>();
 
     ggm::Logger::setLevel(ggm::Logger::LogLevel::DEBUG);
     try {

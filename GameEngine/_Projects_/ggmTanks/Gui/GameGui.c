@@ -11,6 +11,7 @@
 #include "GUI/GuiElement/GuiElement.h"
 #include "GuiCallbacks.hpp"
 #include "GUI/GuiElement/ElementTypes/ScrollArea.h"
+#include "GUI/GuiElement/ElementTypes/Scrollbar.h"
 #include "GUI/GuiElement/ElementTypes/TextField.h"
 
 static ElementHandle ggmTanks_simpleButton(const char* text, const char* name, bool (*onClick)(Element* element), const char* icon) {
@@ -123,7 +124,7 @@ static ElementHandle ggmTanks_debugControls() {
         );
 }
 
-void ggmTanks_createDebugMenu(Element* root) {
+void ggmTanks_createDebugMenu(ElementHandle root) {
     gui_addTextures(
         "Icons/WhiteX.png",
         "Pointer Schematic.png",
@@ -145,6 +146,16 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
 
     const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr);
 
+    // TODO: fix ScrollArea
+    const ScrollArea scrollArea = ScrollArea_new((ScrollAreaSettings){
+        .backgroundColor = GUI_COLOR_GRAYSCALE(0.230),
+        .height = 400,
+        .railColor = GUI_COLOR_GRAYSCALE(0.130),
+        .sliderColor = GUI_COLOR_WHITE,
+        .padding = {10,10,10,10},
+        .childGap = 5,
+    });
+
     const ElementHandle archetypeHandle = Element_new((ElementSettings){
             .cornerRadius = 10,
             .color = GUI_COLOR_GRAYSCALE(0.130),
@@ -163,12 +174,12 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
             entityCounterHandle
         );
 
-    Element_addChildren(Element_get(parent),
+    Element_addChildren(parent,
         archetypeHandle
     );
 
     for (size_t i = 0; i < n; ++i) {
-        Element_addChildren(Element_get(archetypeHandle),
+        Element_addChildren(archetypeHandle,
             ggmTanks_simpleDisplay(componentNames[i], nullptr)
         );
     }

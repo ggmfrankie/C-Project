@@ -24,7 +24,7 @@ static void quitTask(void*) {
     exit(0);
 }
 
-static void generateDebugGui(Element* guiRoot) {
+static void generateDebugGui(ElementHandle guiRoot) {
     Element_addChildren(guiRoot,
             Element_new((ElementSettings){
                 .minHeight = 20,
@@ -45,7 +45,7 @@ static void generateDebugGui(Element* guiRoot) {
     );
 }
 
-static void generateMainMenuGui(Element* guiRoot) {
+static void generateMainMenuGui(ElementHandle guiRoot) {
     static float fov = 70.0f;
     static float fov2 = 90.0f;
     const Task changeFov70 = {Engine_changeFOV, &fov};
@@ -153,7 +153,7 @@ static ElementHandle TestElement() {
     });
 }
 
-static void generateTestGui(Element* guiRoot) {
+static void generateTestGui(ElementHandle guiRoot) {
     Element_addChildren(guiRoot,
         Element_new((ElementSettings){
             .color = GUI_COLOR_DARKGRAY2,
@@ -197,7 +197,7 @@ static void generateTestGui(Element* guiRoot) {
     );
 }
 
-void generateGUI(Element* guiRoot) {
+void generateGUI(ElementHandle guiRoot) {
     generateDebugGui(guiRoot);
     generateMainMenuGui(guiRoot);
     createChessGUI(guiRoot);

@@ -9,10 +9,10 @@
 
 #include "ggmdef.hpp"
 #include "String.hpp"
-#include "Debug/Assert.hpp"
 #include <cassert>
 #include <iterator>
 
+#include "Debug/Assert.hpp"
 #include "Memory/Memory.hpp"
 
 namespace ggm {

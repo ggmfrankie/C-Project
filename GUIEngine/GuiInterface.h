@@ -22,7 +22,7 @@ typedef struct {
 
 typedef void (*GUI_onKeyPressAction)(int key, int scancode, int action, int mods);
 
-    void gui_init(GLFWwindow* window, int width, int height, void (*generateGUI)(Element* guiRoot));
+    void gui_init(GLFWwindow* window, int width, int height, void (*generateGUI)(ElementHandle guiRoot));
 
     void gui_update();
     void gui_render();
@@ -32,6 +32,8 @@ typedef void (*GUI_onKeyPressAction)(int key, int scancode, int action, int mods
     void gui_setTexture(Element* e, const char* name);
 
     ElementHandle* gui_get(const char* name);
+
+    ElementHandle gui_getRoot();
 
     void gui_charCallback(GLFWwindow*, unsigned int codepoint);
     void gui_keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
@@ -60,7 +62,7 @@ typedef void (*GUI_onKeyPressAction)(int key, int scancode, int action, int mods
 
     void gui_onKeyPressCallback(GUI_onKeyPressAction action);
 
-    void Engine_loop(void (*generateGUI)(Element* guiRoot));
+    void Engine_loop(void (*generateGUI)(ElementHandle guiRoot));
 #ifdef __cplusplus
 }
 #endif

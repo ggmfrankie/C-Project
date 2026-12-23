@@ -30,7 +30,7 @@ Element* TFE_createSquare(int, int, ElementSettings es) {
     return nullptr;
 }
 
-void TFE_createGUI(Element* root) {
+void TFE_createGUI(ElementHandle root) {
 
 }
 

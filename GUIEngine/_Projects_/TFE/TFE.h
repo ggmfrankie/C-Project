@@ -3,13 +3,14 @@
 //
 
 #pragma once
+#include "GUI/GuiElement/ElementHandle.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
 #include "GuiTypes.h"
 
 void TFE_newGame();
-void TFE_createGUI(Element* root);
+void TFE_createGUI(ElementHandle root);
 
 #ifdef __cplusplus
 }

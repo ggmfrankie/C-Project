@@ -46,7 +46,7 @@ static bool deleteElement(Element*) {
 }
 
 static bool addNewElement(Element* self) {
-    Element_addChildren(self,
+    Element_addChildren(self->handle,
         TestElement2()
     );
     return false;
@@ -122,7 +122,7 @@ static ElementHandle teste() {
     );
 }
 
-void ExampleGui_generate_1(Element* root) {
+void ExampleGui_generate_1(ElementHandle root) {
     Element_addChildren(root,
         Element_new((ElementSettings){
             .color = GUI_COLOR_DARKGRAY1,
@@ -159,7 +159,7 @@ static ElementHandle createColoredSquares(const int row, const int col, ElementS
     return square;
 }
 
-void ExampleGui_generate_2(Element* root) {
+void ExampleGui_generate_2(ElementHandle root) {
     Element_addChildren(root,
         Element_new((ElementSettings){
             .color = GUI_COLOR_DARKGRAY1,

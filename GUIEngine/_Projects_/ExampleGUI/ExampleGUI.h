@@ -4,6 +4,7 @@
 
 #pragma once
 #include "GuiTypes.h"
+#include "GUI/GuiElement/ElementHandle.h"
 
-void ExampleGui_generate_1(Element* root);
-void ExampleGui_generate_2(Element* root);
+void ExampleGui_generate_1(ElementHandle root);
+void ExampleGui_generate_2(ElementHandle root);

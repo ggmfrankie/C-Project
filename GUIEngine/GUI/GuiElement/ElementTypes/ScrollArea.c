@@ -29,7 +29,7 @@ static void ScrollArea_scrollbarCallback(const ScrollbarData* scrollbarData, Ele
     movedElement->dims.pos.y = -(remainder * scrollbarData->progress);
 }
 
-ElementHandle _ScrollArea_new(ScrollAreaSettings settings, ...) {
+ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...) {
     const ElementHandle contentArea = Element_new((ElementSettings){
         .pos = {},
         .grow = true,
@@ -92,5 +92,12 @@ ElementHandle _ScrollArea_new(ScrollAreaSettings settings, ...) {
 
     va_end(args);
 
-    return frame;
+    return (ScrollArea){
+        .frame = frame,
+        .contentArea = contentArea
+    };
+}
+
+void ScrollArea_appendElement(const ScrollArea* scrollArea, ElementHandle handle) {
+    Element_addChildren(scrollArea->contentArea, handle);
 }

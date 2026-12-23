@@ -17,15 +17,17 @@ namespace ggm {
             std::copy_n(str, N, value);
         }
 
-        explicit constexpr ConstStr(const char* str) {
-            std::copy_n(str, N, value);
+        explicit constexpr ConstStr(const char* str, u64 len) {
+            if not consteval { Assert::check(N > len, {"ConstStr size is to small"}); }
+            std::copy_n(str, len, value);
+            value[len] = '\0';
         }
 
         constexpr operator StringView() const {
             return StringView{value, N-1};
         }
 
-        consteval const char* data() const {
+        constexpr const char* data() const {
             return value;
         }
 

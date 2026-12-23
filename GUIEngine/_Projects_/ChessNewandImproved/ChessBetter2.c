@@ -329,7 +329,7 @@ static ElementHandle createChessSquares(const int row, const int col, ElementSet
     const ElementHandle square = createElement(es);
     const ElementHandle piece  = createElement(pieceDisplaySettings);
 
-    return Element_addChildren(Element_get(square), piece);
+    return Element_addChildren(square, piece);
 }
 
 

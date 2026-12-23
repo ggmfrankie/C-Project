@@ -97,9 +97,9 @@ static char* pieceTextures[13] = {};
 
 static void chess_loadTextures();
 
-static void createStartScreen(Element* root);
-static void createChessBoard(Element* root);
-static void createEndScreen(Element* root);
+static void createStartScreen(ElementHandle root);
+static void createChessBoard(ElementHandle root);
+static void createEndScreen(ElementHandle root);
 static void setUpPieces();
 static void setUpPiecesForTest();
 static void switchSides(void*);
@@ -326,7 +326,7 @@ static bool doesMoveCauseCheck(const int row, const int column, const int pieceR
     return isCheck;
 }
 
-void createChessGUI(Element* root) {
+void createChessGUI(ElementHandle root) {
     chess_loadTextures();
     createStartScreen(root);
 }
@@ -711,7 +711,7 @@ static void chess_loadTextures() {
 }
 
 static bool createGame(Element* self) {
-    createChessBoard(self->elementData.ptr);
+    createChessBoard(gui_getRoot());
     gui_setActive(*gui_get("start screen"), false);
     return false;
 }
@@ -738,10 +738,10 @@ static ElementHandle createChessSquares(const int row, const int col, ElementSet
     const ElementHandle piece  = createElement(pieceDisplaySettings);
 
     pieceSlots[col][row] = piece;
-    return Element_addChildren(Element_get(square), piece);
+    return Element_addChildren(square, piece);
 }
 
-static void createChessBoard(Element* root) {
+static void createChessBoard(ElementHandle root) {
     Element_addChildren(root,
             Element_new((ElementSettings){
                 .color = COOL_COLOR,
@@ -848,7 +848,7 @@ static void createChessBoard(Element* root) {
     // alt+shift = moveLine
 }
 
-static void createStartScreen(Element* root) {
+static void createStartScreen(ElementHandle root) {
     Element_addChildren(root,
             Element_new((ElementSettings){
                 .color = COOL_COLOR,
@@ -879,7 +879,7 @@ static void createStartScreen(Element* root) {
                         .onClick = createGame,
                         .cornerRadius = 10,
                         .flexGrow = .75,
-                        .elementData = {.ptr = root}
+                        .elementData = {.ptr = Element_get(root)}
                     }),
                     Element_new((ElementSettings){
                         .color = {.4, .0, .0},
@@ -896,7 +896,7 @@ static void createStartScreen(Element* root) {
     );
 }
 
-static void createEndScreen(Element* root) {
+static void createEndScreen(ElementHandle root) {
     Element_addChildren(root,
             Element_new((ElementSettings){
                 .color = COOL_COLOR,

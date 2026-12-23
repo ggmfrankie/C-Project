@@ -22,6 +22,6 @@ namespace ggm::Types {
         static_assert(expression.size() > 0);
 
         constexpr auto finalName = expression.substr(index, expression.size() - index);
-        return ConstStr<finalName.size()> {finalName.begin()};
+        return ConstStr<finalName.size() + 1> {finalName.begin(), finalName.size()-1};
     }();
 }

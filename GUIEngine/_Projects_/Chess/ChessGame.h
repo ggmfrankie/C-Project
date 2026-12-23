@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include "GUI/GuiElement/ElementHandle.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -10,7 +11,7 @@ extern "C" {
 
 struct Element;
 
-void createChessGUI(struct Element *root);
+void createChessGUI(ElementHandle root);
 char* Chess_getBoardFEN();
 
 bool Chess_makeMove(int row, int col);

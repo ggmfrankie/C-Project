@@ -4,6 +4,7 @@
 
 #pragma once
 #include "../EngineDefines.hpp"
+#include "GUI/GuiElement/ElementHandle.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,7 +12,7 @@ extern "C" {
 
 struct Element;
 
-    void generateGUI(struct Element* guiRoot);
+    void generateGUI(ElementHandle guiRoot);
 
 #ifdef __cplusplus
 }

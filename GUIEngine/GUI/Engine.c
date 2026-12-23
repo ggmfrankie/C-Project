@@ -93,7 +93,7 @@ static GuiState GuiState_new(GLFWwindow* window, const int width, const int heig
     };
 }
 
-void gui_init(GLFWwindow* window, const int width, const int height, void (*generateGUI)(Element* guiRoot)) {
+void gui_init(GLFWwindow* window, const int width, const int height, void (*generateGUI)(ElementHandle guiRoot)) {
     const double startTime = glfwGetTime();
     Log_info("Initializing GUI");
     g_mainThread = pthread_self();
@@ -105,7 +105,7 @@ void gui_init(GLFWwindow* window, const int width, const int height, void (*gene
     Render_init(&gGuiState);
 
     Log_info("Generating GUI");
-    if (generateGUI) generateGUI(Element_get(gGuiState.guiRoot));
+    if (generateGUI) generateGUI(gGuiState.guiRoot);
 
     Texture_loadAtlas(&gGuiState.texAtlas);
 
@@ -255,7 +255,7 @@ void gui_delete(ElementHandle handle) {
     )
 }
 
-void Engine_loop(void (*generateGUI)(Element* guiRoot)) {
+void Engine_loop(void (*generateGUI)(ElementHandle guiRoot)) {
     constexpr int WIDTH  = 512;
     constexpr int HEIGHT = 512;
     gui_init(Render_initWindow(WIDTH, HEIGHT, "Chess"), WIDTH, HEIGHT, generateGUI);
@@ -469,6 +469,10 @@ static bool Engine_processInputRec(ElementHandle elementHandle, GuiState *render
 
 ElementHandle* gui_get(const char* name) {
     return Element_getElement(name);
+}
+
+ElementHandle gui_getRoot() {
+    return gGuiState.guiRoot;
 }
 
 void gui_charCallback(GLFWwindow* window, const unsigned int codepoint) {

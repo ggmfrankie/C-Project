@@ -8,7 +8,7 @@ extern "C" {
 #endif
 #include "GUIEngine/GuiInterface.h"
 
-void ggmTanks_createDebugMenu(Element* root);
+void ggmTanks_createDebugMenu(ElementHandle root);
 
 typedef struct {
     ElementHandle parent;

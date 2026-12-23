@@ -5,7 +5,7 @@
 
 #include "GUI/GuiElement/GuiElement.h"
 
-void generateGame2DGui(Element *guiRoot) {
+void generateGame2DGui(ElementHandle guiRoot) {
     Element_addChildren(guiRoot,
             Element_new((ElementSettings){
                 .text = "Heloowow",

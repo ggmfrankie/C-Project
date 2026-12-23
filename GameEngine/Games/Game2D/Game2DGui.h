@@ -5,6 +5,7 @@
 #pragma once
 #include "../EngineDefines.hpp"
 #include "GuiTypes.h"
+#include "GUI/GuiElement/ElementHandle.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,7 +13,7 @@ extern "C" {
 
     struct Element;
 
-    void generateGame2DGui(Element* guiRoot);
+    void generateGame2DGui(ElementHandle guiRoot);
 
 #ifdef __cplusplus
 }

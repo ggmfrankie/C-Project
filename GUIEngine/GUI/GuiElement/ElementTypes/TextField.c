@@ -151,7 +151,7 @@ ElementHandle TextField_new(const ElementSettings elementSettings, bool (*onEnte
     textField->type = ELEMENT_TYPE_TEXTFIELD;
     textField->dims.height = Text_getMaxCharacterHeight(&textField->textElement);
 
-    Element_addChildren(Element_get(element), textFieldHandle);
+    Element_addChildren(element, textFieldHandle);
 
     return element;
 }

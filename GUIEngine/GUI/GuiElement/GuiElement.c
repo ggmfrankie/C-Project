@@ -61,12 +61,12 @@ static ElementHandle Element_allocateNewV2(const Vec2f pos, const int width, con
     return handle;
 }
 
-ElementHandle Element_addChildElements(Element *parent, ...) {
+ElementHandle Element_addChildElements(ElementHandle parent, ...) {
     va_list args;
     va_start(args, parent);
-    Element_addChildElements_vaList(parent->handle, args);
+    Element_addChildElements_vaList(parent, args);
     va_end(args);
-    return parent->handle;
+    return parent;
 }
 
 ElementHandle Element_addChildElements_vaList(ElementHandle parentHandle, va_list args) {
@@ -129,6 +129,8 @@ void Element_delete(ElementHandle selfHandle) {
     // removes itself from the parent element
     bool found = false;
     Element* parent = Element_get(Element_get(selfHandle)->parentElement);
+
+    // TODO: find and fix crash
     arrEraseIf(flowElement, parent->aFlowElements, ({found = flowElement->ID == selfHandle.ID;}));
     if (!found) arrEraseIf(flowElement, parent->aStaticElements, ({flowElement->ID == selfHandle.ID;}));
 
@@ -327,7 +329,7 @@ ElementHandle addChildrenAsGridWithGenerator(ElementSettings parentData, Element
         for (int ii = 0; ii < numY; ii++) {
             es.pos.x = (parentData.childGap + childWidth) * i;
             es.pos.y = (parentData.childGap + childHeight) * ii;
-            Element_addChildren(parent, generateElement(i, ii, es));
+            Element_addChildren(parentHandle, generateElement(i, ii, es));
         }
     }
     return parentHandle;
