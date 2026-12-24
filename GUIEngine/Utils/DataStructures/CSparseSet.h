@@ -9,8 +9,8 @@ typedef struct CSparseSet{
     size_t numElements;
     struct {
         size_t capacity;
-        ssize_t* toData;
-        ssize_t* fromData;
+        size_t* toData;
+        size_t* fromData;
     } indices;
 
     struct {

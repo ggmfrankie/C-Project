@@ -18,6 +18,7 @@
 #include "DataStorage/HashMap.hpp"
 #include "Debug/Assert.hpp"
 #include "Debug/Exception.hpp"
+#include "Engine/Core/Gui/TestElement.hpp"
 #include "Meta/Types.hpp"
 #include "Meta/TypeSet.hpp"
 #include "Utils/Debug/Logger.hpp"
@@ -178,7 +179,7 @@ namespace ggm {
                     );
                 }(std::index_sequence_for<Components...>{});
 
-                mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
+                //mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
             }
 
             TypeMapping mMappings;
@@ -187,17 +188,23 @@ namespace ggm {
             ArrayList<Entity> mEntities;
 
             struct Gui {
-                ArchetypeDisplayHandles mGuiHandles {};
                 ArrayList<const char*> nameList {};
+#if 0
+                ArchetypeDisplayHandles mGuiHandles {};
 
-                Gui() = default;
-                Gui(const Gui&) = delete;
+
                 Gui(Gui&& other) noexcept : mGuiHandles(std::exchange(other.mGuiHandles, ArchetypeDisplayHandles{})), nameList(std::move(other.nameList)) {}
                 Gui& operator=(const Gui&) = delete;
 
                 ~Gui() {
-                    gui_delete(mGuiHandles.parent);
+                    //gui_delete(mGuiHandles.parent);
                 }
+#else
+                Gui() = default;
+                Gui(Gui&& other) noexcept : nameList(std::move(other.nameList)), mElement(std::move(other.mElement)) {}
+                TestElement mElement {};
+
+#endif
             } mGui;
 
             HashMap<decltype(std::declval<Entity>().id()), size_t> mEntityMappings;

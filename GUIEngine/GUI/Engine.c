@@ -467,6 +467,10 @@ static bool Engine_processInputRec(ElementHandle elementHandle, GuiState *render
     return false;
 }
 
+void gui_add(ElementHandle handle) {
+    Element_addChildren(gGuiState.guiRoot, handle);
+}
+
 ElementHandle* gui_get(const char* name) {
     return Element_getElement(name);
 }

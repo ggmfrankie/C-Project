@@ -4,9 +4,11 @@
 #include "../Logging/Logging.h"
 #include "CArrayList.h"
 
+static constexpr size_t SparseSet_NULL = SIZE_MAX;
+
 static void _SparseSet_resizeIndices(SparseSet* set, size_t newCapacity){
-    ssize_t* toData = realloc(set->indices.toData, newCapacity * sizeof(ssize_t));
-    ssize_t* fromData = realloc(set->indices.fromData, newCapacity * sizeof(ssize_t));
+    size_t* toData = realloc(set->indices.toData, newCapacity * sizeof(size_t));
+    size_t* fromData = realloc(set->indices.fromData, newCapacity * sizeof(size_t));
     if (toData == nullptr || fromData == nullptr) ERROR_("Reallocation failed");
     set->indices.toData = toData;
     set->indices.fromData = fromData;
@@ -28,13 +30,13 @@ SparseSet _SparseSet_new(size_t valueSize, size_t capacity) {
     void* data = malloc(capacity * valueSize);
     if (data == nullptr) goto Error;
 
-    ssize_t* indices = malloc(capacity * sizeof(ssize_t));
-    memset(indices, -1, capacity * sizeof(ssize_t));
+    size_t* indices = malloc(capacity * sizeof(size_t));
     if (indices == nullptr) goto Error;
+    memset(indices, (int)SparseSet_NULL, capacity * sizeof(size_t));
 
-    ssize_t* reverseIndices = malloc(capacity * sizeof(ssize_t));
-    memset(reverseIndices, -1, capacity * sizeof(ssize_t));
+    size_t* reverseIndices = malloc(capacity * sizeof(size_t));
     if (reverseIndices == nullptr) goto Error;
+    memset(reverseIndices, (int)SparseSet_NULL, capacity * sizeof(size_t));
 
     return (SparseSet){
         .VALUE_SIZE = valueSize,
@@ -81,24 +83,29 @@ void SparseSet_remove(SparseSet *set, size_t id) {
 
 void SparseSet_remove_keepOrder(SparseSet *set, size_t id) {
     if (id >= set->indices.capacity) ERROR_("Index %llu out of bounds for size %llu", id, set->indices.capacity);
-    if (set->indices.toData[id] == -1) ERROR_("Id %llu already freed", id);
 
-    const size_t removedIndex = set->indices.toData[id];
-    set->indices.toData[id] = -1;
-    set->indices.fromData[removedIndex] = -1;
+    const size_t toData = set->indices.toData[id];
 
-    const size_t length = (set->data.size - removedIndex - 1);
-    if (removedIndex < set->data.size-1) {
+    if (toData == SparseSet_NULL) ERROR_("Id %llu already freed", id);
+
+    Log_debug("Deleted Element: %zu", id);
+
+    const size_t removedIndex = toData;
+    set->indices.toData[id] = SparseSet_NULL;
+    set->indices.fromData[removedIndex] = SparseSet_NULL;
+
+    const size_t length = set->data.size - removedIndex - 1;
+    if (removedIndex < set->data.size - 1) {
         memmove(
             set->data.m + _getOffset(set, removedIndex), 
-            set->data.m + _getOffset(set, removedIndex+1), 
+            set->data.m + _getOffset(set, removedIndex + 1),
             length * set->VALUE_SIZE
         );
 
         memmove(
             set->indices.fromData + (removedIndex), 
-            set->indices.fromData + (removedIndex+1),
-            length * sizeof(ssize_t)
+            set->indices.fromData + (removedIndex + 1),
+            length * sizeof(size_t)
         );
     }
     
@@ -114,7 +121,14 @@ void SparseSet_remove_keepOrder(SparseSet *set, size_t id) {
 
 void* _SparseSet_get(const SparseSet *set, size_t id) {
     if (id >= set->indices.capacity) {
-        ERROR_("Index %llu out of bounds for size %llu", id, set->numElements);
+        ERROR_("Index %zu out of bounds for size %zu", id, set->numElements);
     }
-    return &set->data.m[set->indices.toData[id] * set->VALUE_SIZE];
+
+    const size_t index = set->indices.toData[id];
+
+    if (index == SparseSet_NULL) {
+        ERROR_("Element with index %zu does not exist", index);
+    }
+
+    return &set->data.m[index * set->VALUE_SIZE];
 }

@@ -2,6 +2,10 @@
 // Created by Stefan on 28.10.2025.
 //
 #pragma once
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "GuiDefines.h"
 #include "GuiTypes.h"
 #include "IO/Tasks.h"
@@ -53,10 +57,6 @@ typedef struct {
     //layout lines
     Line* aLines;
 } Cache;
-
-
-
-#define ELEMENT_HANDLE_NULL (ElementHandle){.ID = -1}
 
 bool Element_isNullHandle(ElementHandle handle);
 
@@ -229,5 +229,9 @@ ElementHandle createElement(ElementSettings es);
 
 ElementHandle _Element_new(ElementSettings es, ...);
 
-#define Element_new(...) _Element_new(__VA_ARGS__, (ElementHandle){-1})
-#define Element_addChildren(...) Element_addChildElements(__VA_ARGS__, (ElementHandle){-1})
+#define Element_new(...) _Element_new(__VA_ARGS__, ElementHandle_NULL)
+#define Element_addChildren(...) Element_addChildElements(__VA_ARGS__, ElementHandle_NULL)
+
+#ifdef __cplusplus
+}
+#endif

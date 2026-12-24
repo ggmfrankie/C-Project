@@ -25,8 +25,7 @@ typedef struct {
 static ElementStringReference* gmElements;
 
 bool Element_isNullHandle(ElementHandle handle) {
-    const auto null = ELEMENT_HANDLE_NULL;
-    return handle.ID == null.ID;
+    return handle.ID == ElementHandle_NULL.ID;
 }
 
 void Element_init() {
@@ -37,26 +36,26 @@ void Element_init() {
 }
 
 static ElementHandle Element_allocateNewV2(const Vec2f pos, const int width, const int height) {
-    const ElementHandle handle = {
-        .ID = SparseSet_add(&gElements, (Element){
-                    .dims = {
-                        .width = width,
-                        .height = height,
-                        .pos = pos,
-                        .worldPos = pos,
-                        .worldWidth = width,
-                        .worldHeight = height,
-                        .maxWidth = FLT_MAX,
-                        .maxHeight = FLT_MAX
-                      },
-                    .visuals = {
-                        .brightness = 1.0f,
-                      },
-                  .textElement = {.aCharQuads = nullptr, .scale = 1.0f},
-                  .flags = {.isActive = true},
-                  .positionMode = POS_FIT,
-        })
-    };
+    const ssize_t id = SparseSet_add(&gElements, (Element){
+        .dims = {
+            .width = width,
+            .height = height,
+            .pos = pos,
+            .worldPos = pos,
+            .worldWidth = width,
+            .worldHeight = height,
+            .maxWidth = FLT_MAX,
+            .maxHeight = FLT_MAX
+        },
+        .visuals = {
+            .brightness = 1.0f,
+        },
+        .textElement = {.aCharQuads = nullptr, .scale = 1.0f},
+        .flags = {.isActive = true},
+        .positionMode = POS_FIT,
+    });
+    
+    const ElementHandle handle = {.ID = id + 1}; 
     Element_get(handle)->handle = handle;
     return handle;
 }
@@ -70,10 +69,10 @@ ElementHandle Element_addChildElements(ElementHandle parent, ...) {
 }
 
 ElementHandle Element_addChildElements_vaList(ElementHandle parentHandle, va_list args) {
-    assert(parentHandle.ID != -1);
+    assert(parentHandle.ID != ElementHandle_NULL.ID);
     while (true) {
         const ElementHandle childHandle = va_arg(args, ElementHandle);
-        if (childHandle.ID == -1) break;
+        if (childHandle.ID == ElementHandle_NULL.ID) break;
 
         Element* element = Element_get(childHandle);
 
@@ -92,7 +91,10 @@ ElementHandle Element_addChildElements_vaList(ElementHandle parentHandle, va_lis
 }
 
 Element* Element_get(ElementHandle handle) {
-    return SparseSet_get(&gElements, handle.ID, Element);
+    if (handle.ID == 0) {
+        return nullptr;
+    }
+    return SparseSet_get(&gElements, handle.ID - 1, Element);
 }
 
 static void Element_deleteRec(ElementHandle selfHandle) {
@@ -123,15 +125,21 @@ static void Element_deleteRec(ElementHandle selfHandle) {
 
 void Engine_invalidate();
 
+// TODO: find and fix crash
 void Element_delete(ElementHandle selfHandle) {
     Engine_invalidate();
 
     // removes itself from the parent element
     bool found = false;
-    ElementHandle parent = Element_get(selfHandle)->parentElement;
+    const Element* self = Element_get(selfHandle);
+    const ElementHandle parent = self->parentElement;
 
-    // TODO: find and fix crash
+    const size_t prevSize = arrLen(Element_get(parent)->aFlowElements);
     arrEraseIf(flowElement, Element_get(parent)->aFlowElements, ({found = flowElement->ID == selfHandle.ID;}));
+
+    const size_t newSize = arrLen(Element_get(parent)->aFlowElements);
+    assert((found && newSize == prevSize - 1) || !found && newSize == prevSize);
+
     if (!found) arrEraseIf(flowElement, Element_get(parent)->aStaticElements, ({flowElement->ID == selfHandle.ID;}));
 
     Element_deleteRec(selfHandle);

@@ -87,8 +87,12 @@ static Vec2f getDimsFromFlowChildren(Element* self, float maxAvailableWidth, flo
     for arrEachIdx(childPtr, i, self->aFlowElements) {
         Element* child = Element_get(*childPtr);
         //First calculate sizes of children
-        const Cache* childCache = cacheLayout(child, maxAvailableWidth, maxAvailableHeight);
-        const float childGap    = self->childGap;
+        const Cache* childCache = cacheLayout(child,
+            maxAvailableWidth + self->dims.worldPos.x,
+            maxAvailableHeight + self->dims.worldPos.y
+        );
+
+        const float childGap = self->childGap;
 
         switch (self->layoutDirection) {
             case LAYOUT_DOWN: {
@@ -164,7 +168,11 @@ static Vec2f getDimsFromStaticChildren(const Element* self, float maxAvailableWi
             min(maxAvailableHeight, self->dims.maxHeight) : self->dims.maxHeight;
 
         //Children first
-        const Cache* childCache = cacheLayout(child, maxAvailableWidth, maxAvailableHeight);
+        const Cache* childCache = cacheLayout(child,
+            maxAvailableWidth + self->dims.worldPos.x,
+            maxAvailableHeight + self->dims.worldPos.y
+        );
+
         if (!child->flags.noLayoutContributionHorizontal) extend.x = max(extend.x, pos.x + childCache->minWidth);
         if (!child->flags.noLayoutContributionVertical)   extend.y = max(extend.y, pos.y + childCache->minHeight);
     }
@@ -188,20 +196,19 @@ static Cache* cacheLayout(Element* self, float maxAvailableWidth, float maxAvail
     const Vec2f textDims   = calculateTextSize(self);
     const Vec2f manualDims = getManualDims(self);
 
-    const Element* parent = Element_get(self->parentElement);
-
-    maxAvailableWidth  -= (self->dims.worldPos.x - parent->dims.worldPos.x) + self->padding.left;
-    maxAvailableHeight -= (self->dims.worldPos.y - parent->dims.worldPos.y) + self->padding.up;
+    maxAvailableWidth  -= (self->dims.worldPos.x) + self->padding.left;
+    maxAvailableHeight -= (self->dims.worldPos.y) + self->padding.up;
 
     if (self->textElement.hasText) Text_reloadTextQuads(self,
         maxAvailableWidth,
         maxAvailableHeight
     );
 
-    /* Recursion
+    /**
+     * Recursion
      * Wee need to make the remaining space relative to the elements position
      */
-    const Vec2f childDims  = getDimsFromChildren(self,
+    const Vec2f childDims = getDimsFromChildren(self,
         maxAvailableWidth,
         maxAvailableHeight
     );

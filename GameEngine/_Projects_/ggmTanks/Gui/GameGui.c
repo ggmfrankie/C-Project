@@ -145,16 +145,9 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
     const ElementHandle parent = *it;
 
     ElementHandle entityCounterHandle;
+    ScrollArea scrollArea;
 
     // TODO: fix ScrollArea
-    const ScrollArea scrollArea = ScrollArea_new((ScrollAreaSettings){
-        .backgroundColor = GUI_COLOR_GRAYSCALE(0.230),
-        .height = 400,
-        .railColor = GUI_COLOR_GRAYSCALE(0.130),
-        .sliderColor = GUI_COLOR_WHITE,
-        .padding = {10,10,10,10},
-        .childGap = 5,
-    });
 
     const ElementHandle archetypeHandle = Element_new((ElementSettings){
             .cornerRadius = 10,
@@ -171,7 +164,15 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
                 .notSelectable = true
             }),
 
-            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr)
+            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr),
+            (scrollArea = ScrollArea_new((ScrollAreaSettings){
+                .backgroundColor = GUI_COLOR_GRAYSCALE(0.230),
+                .height = 400,
+                .railColor = GUI_COLOR_GRAYSCALE(0.130),
+                .sliderColor = GUI_COLOR_WHITE,
+                .padding = {10,10,10,10},
+                .childGap = 5,
+            })).frame
         );
 
     Element_addChildren(parent,

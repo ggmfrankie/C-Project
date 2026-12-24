@@ -197,6 +197,10 @@ add_executable(C-Project
         OtherProjects/C/AuD/AuD.cpp
         GameEngine/Utils/Meta/Print.hpp
         GameEngine/Utils/DataStorage/Tuple.hpp
+        GameEngine/Engine/Core/Gui/TestElement.cpp
+        GameEngine/Engine/Core/Gui/TestElement.hpp
+        GameEngine/Engine/Core/Gui/GuiElement.hpp
+        GameEngine/Engine/Core/Gui/GuiElement.cpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

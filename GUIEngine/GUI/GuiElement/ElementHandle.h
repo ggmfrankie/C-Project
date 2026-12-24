@@ -8,5 +8,7 @@
 #include  <unistd.h>
 
 typedef struct ElementHandle {
-    ssize_t ID;
+    size_t ID;
 } ElementHandle;
+
+constexpr ElementHandle ElementHandle_NULL = {.ID = 0};
