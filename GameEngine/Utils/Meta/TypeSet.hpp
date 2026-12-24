@@ -59,7 +59,7 @@ namespace ggm {
 
             //Print::Assert<std::tuple_size_v<decltype(all)> == sizeof...(Ts), "Tuple size does not match", std::tuple_size_v<decltype(all)>, sizeof...(Ts)>();
 
-            //static_assert(std::tuple_size_v<decltype(all)> == sizeof...(Ts));
+            static_assert(std::tuple_size_v<decltype(all)> == sizeof...(Ts));
             return all;
         }
     }

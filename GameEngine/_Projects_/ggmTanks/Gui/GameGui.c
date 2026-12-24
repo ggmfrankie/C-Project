@@ -144,7 +144,7 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
     assert(it && "Parent 'debug_stats' screen is missing");
     const ElementHandle parent = *it;
 
-    const ElementHandle entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr);
+    ElementHandle entityCounterHandle;
 
     // TODO: fix ScrollArea
     const ScrollArea scrollArea = ScrollArea_new((ScrollAreaSettings){
@@ -171,7 +171,7 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
                 .notSelectable = true
             }),
 
-            entityCounterHandle
+            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr)
         );
 
     Element_addChildren(parent,

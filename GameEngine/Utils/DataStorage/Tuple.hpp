@@ -42,7 +42,7 @@ namespace ggm {
             else if constexpr (requires {curr.next;}) {
                 return self.template getRec<index>(curr.next);
             } else {
-                throw "Out of Bounds";
+                static_assert(true, "Out of Bounds");
             }
         }
 
@@ -77,4 +77,3 @@ namespace ggm {
         using type = std::remove_cvref_t<typename GetTypeAtImpl<index, Ts...>::type>;
     };
 } // ggm
-

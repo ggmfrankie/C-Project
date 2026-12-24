@@ -128,11 +128,11 @@ void Element_delete(ElementHandle selfHandle) {
 
     // removes itself from the parent element
     bool found = false;
-    Element* parent = Element_get(Element_get(selfHandle)->parentElement);
+    ElementHandle parent = Element_get(selfHandle)->parentElement;
 
     // TODO: find and fix crash
-    arrEraseIf(flowElement, parent->aFlowElements, ({found = flowElement->ID == selfHandle.ID;}));
-    if (!found) arrEraseIf(flowElement, parent->aStaticElements, ({flowElement->ID == selfHandle.ID;}));
+    arrEraseIf(flowElement, Element_get(parent)->aFlowElements, ({found = flowElement->ID == selfHandle.ID;}));
+    if (!found) arrEraseIf(flowElement, Element_get(parent)->aStaticElements, ({flowElement->ID == selfHandle.ID;}));
 
     Element_deleteRec(selfHandle);
 }
