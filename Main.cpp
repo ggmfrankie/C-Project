@@ -11,21 +11,17 @@
 #include "GameEngine/Games/BaseGame/BaseGame.hpp"
 #include "GameEngine/Games/Game2D/Game2D.hpp"
 #include "GameEngine/Test/Test.hpp"
+#include "Utils/Test.h"
 #include "_Projects_/ggmTanks/TankGame.hpp"
 
 #if 1
 int main() {
-    //Test_run();
-    //Testing::runTests();
+    Test_run();
 
     //std::cout <<  AoC::getDistance("roygbv", "ryyrbvbrorovryoboroborobvyvvvyyryvroyrboooyyooovbrroroobororrobobooyobrvobyovorovbrvbborvoobvroorrvroyoovvbbvooorrvobyvobvyrobbobrrbyorovbyvrbrrbooryyryrrrrovoyooorrboboyvyorbbooorvborvyyborbboroyrvrrrovrboorrovbrvbrobbvbrrrroorovvoyrrbvoorovvoboorvrrboooybrbrrrooorryrooorbryrorovyyryoyrvrrobbbbovvvorrooroyorovoyryvbvobrbvyorobvyvvyrovrrvvbvbyovvyorrrbyrybyrrrvrrovrovorryoyyrryoorbobrrvovyvrbobrvbvrobrovrbbyoryyoobvorrvboybbobrroyvorooyyovrbbvbyovovooyvbrobobbbyybbrvvrvyrrobbbooovoyovrovbobyvvyrooobyrbvrobvooybvbborooryrbbrvbybrrbroorvbyyyrbvrbyororyrryrrrroyoorryvvyoorbovrvrvbyryvboboroorovvbyryoboroobbbybbovyvorbrvorooovyrbbvoyobvrvvboorroooyyrrbrobyvvbobryorybrbbrrborvybrbroovrbvvrvbvrvrrobovvovoyrrrbyryvooyrobvrboroororovorvrrrorvyoorovvbvrborbrbobrovobvybrovvbboyoooyroorrvroyryvbvoorvbbrbbbbyyryyrovyybororbbrrovvrrvvrrvryoyorororoobvbrboobvvyrbyvbrvrorbvoyyoorovbvybbyoyrrrbvvyvvvboorrrvoyryrvrrrybbvyoybrbbvrvyoobybovroboovororyrbrrboyyvyobrvvvorbobbvybryobrybvooobvroobrrorvyryvobooovbrobrrrvrbyrbbrrvorvvryoyrrrorbvbrbbbovroyvoorooorbvybbobvyyryrvovobrbboy");
     //std::cout << AoC::getPassword("rdjqmwtp", 100000000000000 + 1672, 16);
     //std::ifstream input {"../Resources/Misc/input11.txt"};
     //std::cout << AoC::getId(input, 2026);
-
-    ggm::Tuple a {1, 232, "asd"};
-
-    std::cout << a.get<2>();
 
     ggm::Logger::setLevel(ggm::Logger::LogLevel::DEBUG);
     try {

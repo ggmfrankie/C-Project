@@ -69,7 +69,7 @@ void _CArrayList_erase(void** array, size_t typeSize, size_t index) {
     const size_t size = _CArrayList_getHeader(*array)->size;
     const size_t capacity = _CArrayList_getHeader(*array)->capacity;
 
-    memmove(ptr, ptr + typeSize, size - index - 1);
+    memmove(ptr, ptr + typeSize, (size - index - 1) * typeSize);
 
     if (capacity > size * 2) _CArrayList_resize(array, typeSize, size);
 

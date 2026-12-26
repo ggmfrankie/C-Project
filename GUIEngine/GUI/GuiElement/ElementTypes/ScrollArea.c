@@ -8,6 +8,8 @@
 #include <stdlib.h>
 
 #include "Scrollbar.h"
+#include "Utils/Macros/Utils.h"
+
 typedef struct {
     ElementHandle contentArea;
     ElementHandle scrollbar;
@@ -17,10 +19,10 @@ static void ScrollArea_updateScrollbar(Element* scrollArea) {
     assert(scrollArea->type == ELEMENT_TYPE_SCROLL_AREA);
 
     const ScrollAreaData* data = scrollArea->elementData.ptr;
-    const Element* panel = Element_get(data->contentArea);
+    const Element* content = Element_get(data->contentArea);
     const Element* scrollbar = Element_get(data->scrollbar);
 
-    const float sliderHeight = scrollbar->dims.worldHeight * (scrollArea->dims.worldHeight / panel->dims.worldHeight);
+    const float sliderHeight = scrollbar->dims.worldHeight * min(1.0f, scrollArea->dims.worldHeight / content->dims.worldHeight);
     Scrollbar_setSliderHeight(scrollbar, sliderHeight);
 }
 
@@ -93,7 +95,7 @@ ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...) {
     va_end(args);
 
     return (ScrollArea){
-        .frame = frame,
+        .root = frame,
         .contentArea = contentArea
     };
 }

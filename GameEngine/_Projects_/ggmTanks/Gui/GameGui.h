@@ -11,7 +11,7 @@ extern "C" {
 void ggmTanks_createDebugMenu(ElementHandle root);
 
 typedef struct {
-    ElementHandle parent;
+    ElementHandle root;
     ElementHandle entityCount;
 } ArchetypeDisplayHandles;
 

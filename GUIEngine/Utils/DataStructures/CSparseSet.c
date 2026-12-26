@@ -63,17 +63,20 @@ ssize_t _SparseSet_add(SparseSet *set, const void *value) {
         if (set->numElements == set->indices.capacity) {
             _SparseSet_resizeIndices(set, set->indices.capacity*2);
         }
-        id = set->numElements++;
+        id = set->indices.nextId++;
     } else {
         id = arrPop(set->aFreeList);
     }
 
     if (set->data.size == set->data.capacity) _SparseSet_resizeData(set, set->data.capacity*2);
+
     const size_t index = set->data.size++;
     memcpy(&set->data.m[_getOffset(set, index)], value, set->VALUE_SIZE);
 
     set->indices.toData[id] = index;
     set->indices.fromData[index] = id;
+
+    set->numElements++;
     return id;
 }
 
@@ -86,9 +89,10 @@ void SparseSet_remove_keepOrder(SparseSet *set, size_t id) {
 
     const size_t toData = set->indices.toData[id];
 
-    if (toData == SparseSet_NULL) ERROR_("Id %llu already freed", id);
+    if (toData == SparseSet_NULL)
+        ERROR_("Id %llu already freed", id);
 
-    Log_debug("Deleted Element: %zu", id);
+    Log_trace("Deleted Element: %zu", id);
 
     const size_t removedIndex = toData;
     set->indices.toData[id] = SparseSet_NULL;

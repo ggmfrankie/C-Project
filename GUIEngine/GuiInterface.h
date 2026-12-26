@@ -28,6 +28,7 @@ typedef void (*GUI_onKeyPressAction)(int key, int scancode, int action, int mods
     void gui_render();
 
     void gui_add(ElementHandle handle);
+    void gui_addTo(ElementHandle parent, ElementHandle handle);
 
     void _gui_addTextures(char* first, ...);
     #define gui_addTextures(...) _gui_addTextures(__VA_ARGS__, nullptr)

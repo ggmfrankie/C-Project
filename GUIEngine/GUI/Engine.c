@@ -471,6 +471,10 @@ void gui_add(ElementHandle handle) {
     Element_addChildren(gGuiState.guiRoot, handle);
 }
 
+void gui_addTo(ElementHandle parent, ElementHandle handle) {
+    Element_addChildren(parent, handle);
+}
+
 ElementHandle* gui_get(const char* name) {
     return Element_getElement(name);
 }

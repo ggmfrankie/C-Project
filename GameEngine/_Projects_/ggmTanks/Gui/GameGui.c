@@ -140,10 +140,6 @@ void ggmTanks_createDebugMenu(ElementHandle root) {
 }
 
 ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]) {
-    const ElementHandle* it = Element_getElement("debug_stats");
-    assert(it && "Parent 'debug_stats' screen is missing");
-    const ElementHandle parent = *it;
-
     ElementHandle entityCounterHandle;
     ScrollArea scrollArea;
 
@@ -164,29 +160,15 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
                 .notSelectable = true
             }),
 
-            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr),
-            (scrollArea = ScrollArea_new((ScrollAreaSettings){
-                .backgroundColor = GUI_COLOR_GRAYSCALE(0.230),
-                .height = 400,
-                .railColor = GUI_COLOR_GRAYSCALE(0.130),
-                .sliderColor = GUI_COLOR_WHITE,
-                .padding = {10,10,10,10},
-                .childGap = 5,
-            })).frame
+            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr)
         );
-
-    Element_addChildren(parent,
-        archetypeHandle
-    );
 
     for (size_t i = 0; i < n; ++i) {
-        Element_addChildren(archetypeHandle,
-            ggmTanks_simpleDisplay(componentNames[i], nullptr)
-        );
+        //ScrollArea_appendElement(&scrollArea, ggmTanks_simpleDisplay(componentNames[i], nullptr));
     }
 
     return (ArchetypeDisplayHandles){
-        .parent = archetypeHandle,
+        .root = archetypeHandle,
         .entityCount = entityCounterHandle
     };
 }

@@ -9,6 +9,7 @@ typedef struct CSparseSet{
     size_t numElements;
     struct {
         size_t capacity;
+        size_t nextId;
         size_t* toData;
         size_t* fromData;
     } indices;

@@ -167,7 +167,117 @@ static void Test_sparseSet_edgeCases() {
     SparseSet_delete(&set);
 }
 
-static void Test_arrayList() {
+static void Test_arrayList_erase() {
+    int* array = nullptr;
+    arrInit(array, 8);
+
+    for (int i = 0; i < 8; ++i)
+        arrPush(array, i);
+
+    // Remove first element
+    arrErase(array, 0);
+
+    TEST(arrLen(array) == 7, "length after first erase expected 7, got %zu", arrLen(array));
+    for (int i = 0; i < 7; ++i)
+        TEST(array[i] == i + 1, "first erase: array[%d] expected %d, got %d", i, i + 1, array[i]);
+
+    // Remove middle element
+    arrErase(array, 3);
+
+    TEST(arrLen(array) == 6, "length after middle erase expected 6, got %zu", arrLen(array));
+    const int expected1[] = {1, 2, 3, 5, 6, 7};
+    for (int i = 0; i < 6; ++i)
+        TEST(array[i] == expected1[i], "middle erase: array[%d] expected %d, got %d", i, expected1[i], array[i]);
+
+    // Remove last element
+    arrErase(array, 5);
+
+    TEST(arrLen(array) == 5, "length after last erase expected 5, got %zu", arrLen(array));
+    const int expected2[] = {1, 2, 3, 5, 6};
+    for (int i = 0; i < 5; ++i)
+        TEST(array[i] == expected2[i], "last erase: array[%d] expected %d, got %d", i, expected2[i], array[i]);
+
+    arrFree(array);
+}
+
+static void Test_arrayList_eraseIf() {
+    int* array = nullptr;
+    arrInit(array, 8);
+
+    for (int i = 0; i < 8; ++i)
+        arrPush(array, i);
+
+    arrEraseFirstIf(num, array, *num == 0);
+    TEST(arrLen(array) == 7, "eraseIf first: expected 7 elements, got %zu", arrLen(array));
+    TEST(array[0] == 1, "eraseIf first: expected 1, got %d", array[0]);
+
+    arrEraseFirstIf(num, array, *num == 4);
+    TEST(arrLen(array) == 6, "eraseIf middle: expected 6 elements, got %zu", arrLen(array));
+
+    arrEraseFirstIf(num, array, *num == 7);
+    TEST(arrLen(array) == 5, "eraseIf last: expected 5 elements, got %zu", arrLen(array));
+
+    const size_t prevSize = arrLen(array);
+    arrEraseFirstIf(num, array, *num == 100);
+    TEST(arrLen(array) == prevSize, "eraseIf no match changed array size");
+
+    const int expected[] = {1, 2, 3, 5, 6};
+    for (int i = 0; i < 5; ++i)
+        TEST(array[i] == expected[i], "eraseIf: array[%d] expected %d, got %d", i, expected[i], array[i]);
+
+    arrFree(array);
+}
+
+static void Test_arrayList_resize() {
+    int* array = nullptr;
+    arrInit(array, 1);
+
+    for (int i = 0; i < 32; ++i)
+        arrPush(array, i);
+
+    TEST(arrLen(array) == 32, "expected 32 elements, got %zu", arrLen(array));
+
+    for (int i = 0; i < 32; ++i)
+        TEST(array[i] == i, "resize corrupted array[%d]: expected %d, got %d", i, i, array[i]);
+
+    arrClear(array);
+
+    TEST(arrLen(array) == 0, "clear expected size 0, got %zu", arrLen(array));
+    TEST(_CArrayList_getHeader(array)->capacity >= 32,
+         "clear unexpectedly reduced capacity to %zu", _CArrayList_getHeader(array)->capacity);
+
+    arrFree(array);
+}
+
+static void Test_arrayList_structErase() {
+    typedef struct {
+        int x;
+        int y;
+        int z;
+    } Triple;
+
+    Triple* array = nullptr;
+    arrInit(array, 4);
+
+    for (int i = 0; i < 4; ++i)
+        arrPush(array, ((Triple){.x = i, .y = i + 10, .z = i + 20}));
+
+    arrErase(array, 1);
+
+    TEST(arrLen(array) == 3, "struct erase expected 3 elements, got %zu", arrLen(array));
+
+    const int expected[] = {0, 2, 3};
+
+    for (int i = 0; i < 3; ++i) {
+        TEST(array[i].x == expected[i], "struct erase x[%d] expected %d, got %d", i, expected[i], array[i].x);
+        TEST(array[i].y == expected[i] + 10, "struct erase y[%d] expected %d, got %d", i, expected[i] + 10, array[i].y);
+        TEST(array[i].z == expected[i] + 20, "struct erase z[%d] expected %d, got %d", i, expected[i] + 20, array[i].z);
+    }
+
+    arrFree(array);
+}
+
+static void Test_arrayList_basic() {
     int* array = nullptr;
 
     arrInit(array, 2);
@@ -613,6 +723,72 @@ static void Test_sparseSet_removeKeepOrder() {
     SparseSet_delete(&set);
 }
 
+static void Test_sparseSet_removeAll() {
+    SparseSet set = SparseSet_new(int, 8);
+    size_t ids[8];
+
+    for (int i = 0; i < 8; ++i)
+        ids[i] = SparseSet_add(&set, i * 10);
+
+    for (int i = 7; i >= 0; --i) {
+        SparseSet_remove_keepOrder(&set, ids[i]);
+
+        TEST(set.numElements == (size_t)i,
+             "Expected %d elements, got %zu", i, set.numElements);
+
+        TEST(set.data.size == (size_t)i,
+             "Expected data size %d, got %zu", i, set.data.size);
+    }
+
+    TEST(arrLen(set.aFreeList) == 8,
+         "Expected 8 free IDs, got %zu", arrLen(set.aFreeList));
+
+    SparseSet_delete(&set);
+}
+
+static void Test_sparseSet_removeAndGrow(void) {
+    SparseSet set = SparseSet_new(int, 2);
+
+    size_t ids[10];
+
+    for (int i = 0; i < 10; ++i)
+        ids[i] = SparseSet_add(&set, i);
+
+    for (int i = 0; i < 10; i += 2)
+        SparseSet_remove_keepOrder(&set, ids[i]);
+
+    TEST(set.numElements == 5, "Expected 5 elements");
+
+    for (int i = 0; i < 5; ++i) {
+        size_t id = SparseSet_add(&set, 100 + i);
+
+        TEST(id == ids[8 - i * 2],
+             "Expected reused ID %zu, got %zu",
+             ids[8 - i * 2], id);
+
+        TEST(set.numElements == (size_t)(6 + i),
+             "After insertion %d: expected numElements %d, got %zu",
+             i, 6 + i, set.numElements);
+
+        TEST(set.data.size == set.numElements,
+             "data.size (%zu) != numElements (%zu)",
+             set.data.size, set.numElements);
+    }
+
+    TEST(set.numElements == 10, "Expected 10 elements");
+
+    for (int i = 0; i < 10; ++i) {
+        int* value = SparseSet_get(&set, ids[i], int);
+
+        TEST(value != NULL, "ID %d inaccessible", i);
+
+        if (i % 2 == 1)
+            TEST(*value == i, "Original value at ID %d corrupted", i);
+    }
+
+    SparseSet_delete(&set);
+}
+
 static void Test_stringTypes() {
     defer(String_free) String s = String_new("Gelb");
     TEST(s.inlineString.len == 4, "String did not inline its data");
@@ -627,7 +803,7 @@ static void Test_stringTypes() {
     TEST(strcmp(String_getCValue(&result), "Gelber")==0, "String contents do not match SStrView contents, expected 'Gelber', got %s", String_getCValue(&result));
 }
 
-static void Test_sparseSet(){
+static void Test_sparseSet_basic(){
     SparseSet set = SparseSet_new(int, 16);
     size_t firstId = SparseSet_add(&set, 12);
     TEST(firstId == 0, "first sparse-set id expected 0, got %zu", firstId);
@@ -683,9 +859,6 @@ static void Test_sparseSet(){
 
     SparseSet_delete(&set);
     SparseSet_delete(&pairSet);
-
-    Test_sparseSet_removeKeepOrder();
-    Test_sparseSet_edgeCases();
 }
 
 void Test_json() {
@@ -727,14 +900,30 @@ void Test_json() {
     TEST(strcmp(dump1, dump2) == 0, "Json: \n%s\n After parse: \n%s\n dont match", dump1, dump2);
 }
 
+static void Test_arrayList_all() {
+    Test_arrayList_basic();
+    Test_arrayList_erase();
+    Test_arrayList_eraseIf();
+    Test_arrayList_resize();
+    Test_arrayList_structErase();
+}
+
+static void Test_sparseSet_all() {
+    Test_sparseSet_basic();
+    Test_sparseSet_removeKeepOrder();
+    Test_sparseSet_removeAll();
+    Test_sparseSet_removeAndGrow();
+    Test_sparseSet_edgeCases();
+}
+
 static void Test_dataStructures() {
-    Test_arrayList();
+    Test_arrayList_all();
     INFO_("CArrayList passed");
     Test_hashMap();
     INFO_("CHashMap passed");
     Test_hashTable();
     INFO_("CHashTable passed");
-    Test_sparseSet();
+    Test_sparseSet_all();
     INFO_("CSparseSet passed");
     Test_cString();
     INFO_("CString passed");
@@ -742,96 +931,6 @@ static void Test_dataStructures() {
     INFO_("String types passed");
     Test_json();
     INFO_("CJson passed");
-}
-
-static void Test_arrayListPerformance() {
-    enum { itemCount = 200000 };
-    enum { warmupRuns = 3 };
-    enum { measuredRuns = 100 };
-
-    double pushTotalMs = 0.0;
-    double iterateTotalMs = 0.0;
-    long long checksumTotal = 0;
-
-    for (int run = 0; run < warmupRuns + measuredRuns; ++run) {
-        int* array = nullptr;
-        long long sink = 0;
-
-        const TimeNs pushStart = Time_nowNs();
-        for (int i = 0; i < itemCount; ++i) {
-            arrPush(array, i);
-        }
-        const TimeNs pushEnd = Time_nowNs();
-
-        const TimeNs iterateStart = Time_nowNs();
-        for arrEach(num, array) {
-            sink += *num;
-        }
-        const TimeNs iterateEnd = Time_nowNs();
-
-        if (run >= warmupRuns) {
-            pushTotalMs += (double)(pushEnd - pushStart) / 1000000.0;
-            iterateTotalMs += (double)(iterateEnd - iterateStart) / 1000000.0;
-            checksumTotal += sink;
-        }
-
-        arrFree(array);
-    }
-
-    printf(
-        "Array benchmark: push=%.3f ms, iterate=%.3f ms, checksum=%lld\n",
-        pushTotalMs / measuredRuns,
-        iterateTotalMs / measuredRuns,
-        checksumTotal / measuredRuns
-    );
-}
-
-static void Test_vectorPerformance() {
-    enum { itemCount = 200000 };
-    enum { warmupRuns = 3 };
-    enum { measuredRuns = 100 };
-
-    double pushTotalMs = 0.0;
-    double iterateTotalMs = 0.0;
-    long long checksumTotal = 0;
-
-    for (int run = 0; run < warmupRuns + measuredRuns; ++run) {
-        cvector(int) vector = nullptr;
-        long long sink = 0;
-
-        const TimeNs pushStart = Time_nowNs();
-        for (int i = 0; i < itemCount; ++i) {
-            cvector_push_back(vector, i);
-        }
-        const TimeNs pushEnd = Time_nowNs();
-
-        const TimeNs iterateStart = Time_nowNs();
-        cvector_iterator(int) it;
-        for (it = cvector_begin(vector); it != cvector_end(vector); ++it) {
-            sink += *it;
-        }
-        const TimeNs iterateEnd = Time_nowNs();
-
-        if (run >= warmupRuns) {
-            pushTotalMs += (double)(pushEnd - pushStart) / 1000000.0;
-            iterateTotalMs += (double)(iterateEnd - iterateStart) / 1000000.0;
-            checksumTotal += sink;
-        }
-
-        cvector_free(vector);
-    }
-
-    printf(
-        "Vector benchmark: push=%.3f ms, iterate=%.3f ms, checksum=%lld\n",
-        pushTotalMs / measuredRuns,
-        iterateTotalMs / measuredRuns,
-        checksumTotal / measuredRuns
-    );
-}
-
-static void Test_testPerformance() {
-    Test_vectorPerformance();
-    Test_arrayListPerformance();
 }
 
 void Test_run() {

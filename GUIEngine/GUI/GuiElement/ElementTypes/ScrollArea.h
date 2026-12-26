@@ -23,7 +23,7 @@ typedef struct {
 } ScrollAreaSettings;
 
 typedef struct {
-    ElementHandle frame;
+    ElementHandle root;
     ElementHandle contentArea;
 } ScrollArea;
 

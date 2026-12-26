@@ -12,6 +12,7 @@
 #include "Engine/Core/EntityComponentSystem/Systems/Loader/TextureLoader.hpp"
 #include "Engine/Core/EntityComponentSystem/Systems/Physics/Physics2D.hpp"
 #include "Engine/Core/EntityComponentSystem/Systems/Render/DebugRenderer.hpp"
+#include "Engine/Core/Gui/Test/Test.hpp"
 
 namespace ggmTanks {
     using namespace ggm;
@@ -21,6 +22,9 @@ namespace ggmTanks {
     {}
 
     void BattleScene::init() {
+
+        Test::testGui();
+
         mComponentRegistry.createEntity(
             MeshDataQuad{},
             TextureLocation{"ERROR.png"},

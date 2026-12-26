@@ -61,7 +61,7 @@ static ElementHandle Element_allocateNewV2(const Vec2f pos, const int width, con
 }
 
 ElementHandle Element_addChildElements(ElementHandle parent, ...) {
-    va_list args;
+    va_list args = {};
     va_start(args, parent);
     Element_addChildElements_vaList(parent, args);
     va_end(args);
@@ -94,6 +94,7 @@ Element* Element_get(ElementHandle handle) {
     if (handle.ID == 0) {
         return nullptr;
     }
+
     return SparseSet_get(&gElements, handle.ID - 1, Element);
 }
 
@@ -120,7 +121,7 @@ static void Element_deleteRec(ElementHandle selfHandle) {
     arrFree(self->layoutCache.aLines);
 
     // Finally: remove parent form the elements
-    SparseSet_remove_keepOrder(&gElements, selfHandle.ID);
+    SparseSet_remove_keepOrder(&gElements, selfHandle.ID - 1);
 }
 
 void Engine_invalidate();
@@ -132,31 +133,35 @@ void Element_delete(ElementHandle selfHandle) {
     // removes itself from the parent element
     bool found = false;
     const Element* self = Element_get(selfHandle);
+
+    ASSERT_(self, "Attempted to delete already deleted element: %zu", selfHandle.ID)
+
     const ElementHandle parent = self->parentElement;
 
     const size_t prevSize = arrLen(Element_get(parent)->aFlowElements);
-    arrEraseIf(flowElement, Element_get(parent)->aFlowElements, ({found = flowElement->ID == selfHandle.ID;}));
+    arrEraseFirstIf(flowElement, Element_get(parent)->aFlowElements, (found = flowElement->ID == selfHandle.ID));
 
     const size_t newSize = arrLen(Element_get(parent)->aFlowElements);
-    assert((found && newSize == prevSize - 1) || !found && newSize == prevSize);
 
-    if (!found) arrEraseIf(flowElement, Element_get(parent)->aStaticElements, ({flowElement->ID == selfHandle.ID;}));
+    ASSERT_(newSize == prevSize - found, "Invalid removal (found) %s: %zu and %zu", found ? "true": "false", newSize, prevSize);
+
+    if (!found) arrEraseFirstIf(staticElement, Element_get(parent)->aStaticElements, ({staticElement->ID == selfHandle.ID;}));
 
     Element_deleteRec(selfHandle);
 }
 
 void Element_setOnClickCallback(Element* element, bool (*onClick)(Element* element)) {
-    assert(element != nullptr);
+    ASSERT_(element != nullptr);
     element->callbacks.onClick = onClick;
 }
 
 void Element_setOnHoverCallback(Element* element, bool (*onHover)(Element* element)) {
-    assert(element != nullptr);
+    ASSERT_(element != nullptr);
     element->callbacks.onHover = onHover;
 }
 
 void Element_setBoundingBox(Element* element, bool (*isMouseOver)(const Element *element, Vec2f mousePos)) {
-    assert(element != nullptr);
+    ASSERT_(element != nullptr);
     element->callbacks.isMouseOver = isMouseOver;
 }
 
@@ -173,7 +178,7 @@ void Element_setText(ElementHandle selfHandle, const char* text) {
 }
 
 void Element_setText_va(Element* element, const char* fmt, va_list args) {
-    assert(element != nullptr);
+    ASSERT_(element != nullptr);
     strClear(element->textElement.sText);
     strAppend_sprintfVa(&element->textElement.sText, fmt, args);
     va_end(args);
@@ -182,7 +187,7 @@ void Element_setText_va(Element* element, const char* fmt, va_list args) {
 }
 
 void Element_setTextF(ElementHandle selfHandle, const char* fmt, ...) {
-    va_list args;
+    va_list args = {};
     va_start(args, fmt);
     Element_setText_va(Element_get(selfHandle), fmt, args);
     va_end(args);
@@ -205,14 +210,14 @@ void Element_getText(ElementHandle selfHandle, char buff[], size_t maxSize) {
     const Element* self = Element_get(selfHandle);
 
     if (!self->textElement.hasText) {
-        Log_warning("Element does not have text");
+        WARNING_("Element does not have text");
         return;
     }
     snprintf(buff, maxSize, "%s", self->textElement.sText);
 }
 
 ElementHandle* Element_getElement(const char* name) {
-    assert(name != nullptr);
+    ASSERT_(name != nullptr);
     return CHashTable_get(gmElements, name);
 }
 
@@ -286,7 +291,7 @@ ElementHandle createElement(ElementSettings es) {
 
     if (es.name) {
         CHashTable_insert(gmElements, es.name, handle);
-        assert(CHashTable_get(gmElements, es.name)->ID == handle.ID);
+        ASSERT_(CHashTable_get(gmElements, es.name)->ID == handle.ID);
     }
 
     if (es.text) {
@@ -308,7 +313,7 @@ ElementHandle createElement(ElementSettings es) {
 
 ElementHandle _Element_new(ElementSettings es, ...) {
     const ElementHandle element = createElement(es);
-    va_list args;
+    va_list args = {};
     va_start(args, es);
     Element_addChildElements_vaList(element, args);
     va_end(args);

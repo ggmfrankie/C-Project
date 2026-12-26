@@ -119,8 +119,6 @@ add_executable(C-Project
         GameEngine/_Projects_/ggmTanks/TankGame.cpp
         GameEngine/_Projects_/ggmTanks/TankGame.hpp
         GameEngine/Utils/DataStorage/HashMap.hpp
-        GameEngine/Utils/Test.cpp
-        GameEngine/Utils/Test.hpp
         GameEngine/Engine/Core/EntityComponentSystem/ComponentRegistry.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Entity.hpp
         GameEngine/Engine/Core/EntityComponentSystem/Entity.cpp
@@ -201,6 +199,13 @@ add_executable(C-Project
         GameEngine/Engine/Core/Gui/TestElement.hpp
         GameEngine/Engine/Core/Gui/GuiElement.hpp
         GameEngine/Engine/Core/Gui/GuiElement.cpp
+        GameEngine/Engine/Core/Gui/GuiBuilder.cpp
+        GameEngine/Engine/Core/Gui/GuiBuilder.hpp
+        GameEngine/_Projects_/ggmTanks/Gui/Components/ArchetypeDisplay.cpp
+        GameEngine/_Projects_/ggmTanks/Gui/Components/ArchetypeDisplay.hpp
+        GameEngine/Utils/Meta/ClassDefaults.hpp
+        GameEngine/Engine/Core/Gui/Test/Test.hpp
+        GameEngine/Engine/Core/Gui/Test/Test.cpp
 )
 
 target_compile_definitions(C-Project PUBLIC JPH_ENABLE_ASSERTS)

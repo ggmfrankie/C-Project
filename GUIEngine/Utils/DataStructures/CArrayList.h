@@ -39,7 +39,7 @@ extern "C" {
 #define arrEachIdx CArrayList_eachIdx
 #define arrEachRev CArrayList_eachRev
 #define arrFindIf  CArrayList_findIf
-#define arrEraseIf CArrayList_eraseIf
+#define arrEraseFirstIf CArrayList_eraseIf
 #endif
 
 typedef struct {

@@ -8,7 +8,7 @@
 #include "../Os/Time.h"
 
 void _Log_log(const char* level, const char* file, const char* fmt, ...) {
-    va_list args;
+    va_list args = {};
     va_start(args, fmt);
     size_t size = snprintf(nullptr, 0, "%s%s [%s] %-16s %s\n", " ", Time_getCurrentTimestamp(), level, file, fmt);
 

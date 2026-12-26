@@ -19,10 +19,12 @@
 #include "Debug/Assert.hpp"
 #include "Debug/Exception.hpp"
 #include "Engine/Core/Gui/TestElement.hpp"
+#include "Meta/ClassDefaults.hpp"
 #include "Meta/Types.hpp"
 #include "Meta/TypeSet.hpp"
 #include "Utils/Debug/Logger.hpp"
 #include "_Projects_/ggmTanks/Gui/GameGui.h"
+#include "../../../_Projects_/ggmTanks/Gui/Components/ArchetypeDisplay.hpp"
 
 namespace ggm {
     template<typename T, typename... Ts>
@@ -179,7 +181,7 @@ namespace ggm {
                     );
                 }(std::index_sequence_for<Components...>{});
 
-                //mGui.mGuiHandles = ggmTanks_createNewArchetypeDisplay(mGui.nameList.size(), mGui.nameList.data());
+                mGui.mElement.emplace(mGui.nameList);
             }
 
             TypeMapping mMappings;
@@ -188,23 +190,12 @@ namespace ggm {
             ArrayList<Entity> mEntities;
 
             struct Gui {
-                ArrayList<const char*> nameList {};
-#if 0
-                ArchetypeDisplayHandles mGuiHandles {};
+                CLASS_DEFAULT_MOVE_ONLY(Gui)
 
+                ArrayList<const char*> nameList;
+                std::optional<ggmTanks::ArchetypeDisplay> mElement;
 
-                Gui(Gui&& other) noexcept : mGuiHandles(std::exchange(other.mGuiHandles, ArchetypeDisplayHandles{})), nameList(std::move(other.nameList)) {}
-                Gui& operator=(const Gui&) = delete;
-
-                ~Gui() {
-                    //gui_delete(mGuiHandles.parent);
-                }
-#else
                 Gui() = default;
-                Gui(Gui&& other) noexcept : nameList(std::move(other.nameList)), mElement(std::move(other.mElement)) {}
-                TestElement mElement {};
-
-#endif
             } mGui;
 
             HashMap<decltype(std::declval<Entity>().id()), size_t> mEntityMappings;

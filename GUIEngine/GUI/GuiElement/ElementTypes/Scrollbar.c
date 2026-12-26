@@ -78,7 +78,7 @@ void Scrollbar_setSliderHeight(const Element* rail, float newHeight) {
     const ScrollbarData* data = rail->elementData.ptr;
     Element* slider = Element_get(data->slider);
 
-    slider->dims.height = min(rail->dims.worldHeight, max(newHeight, 0));
+    slider->dims.height = clamp(rail->dims.worldHeight, 0, newHeight);
 
     slider->dims.pos.y = (rail->dims.worldHeight - slider->dims.worldHeight) * data->progress;
 }
