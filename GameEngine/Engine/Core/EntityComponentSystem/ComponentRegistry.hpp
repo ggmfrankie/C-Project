@@ -236,6 +236,23 @@ namespace ggm {
                 return mMappings;
             }
 
+            [[nodiscard]] u64 getByteSize() {
+                u64 total = sizeof(*this);
+
+                for (auto& component : mComponents) {
+                    std::visit([&]<typename Type>(Type& sourceVector) {
+                        total += sizeof(Type);
+                        total += sizeof(sourceVector[0]) * sourceVector.size();
+                    }, component);
+                }
+
+                total += sizeof(mEntities[0]) * mEntities.size();
+                total += sizeof(mEntityMappings[0]) * mEntityMappings.size();
+                total += sizeof(mGui.nameList[0]) * mGui.nameList.size();
+
+                return total;
+            }
+
             Archetype(const Archetype&) = delete;
             Archetype& operator=(const Archetype&) = delete;
 
@@ -318,6 +335,10 @@ namespace ggm {
                 mEntityMappings.insert(entity.id(), mEntities.size());
                 mEntities.push(entity);
 
+                //Logger::debug({"CREATED NEW ENTITY. Count is {}", mEntities.size()});
+
+                updateGui();
+
                 (getComponentVector<std::remove_cvref_t<UsedComponents>>().insert(
                     std::forward<UsedComponents>(args)), ...);
             }
@@ -347,6 +368,7 @@ namespace ggm {
 
                 mEntities.pop();
                 mEntityMappings.remove(e.id());
+                updateGui();
             }
 
             void clear() {
@@ -357,6 +379,7 @@ namespace ggm {
                 }
                 mEntities.clear();
                 mEntityMappings.clear();
+                updateGui();
             }
 
             bool contains(const Entity& entity) const {
@@ -376,6 +399,11 @@ namespace ggm {
 
             bool hasTypeSignature(const TypeSignature& signature) {
                 return mSignature == signature;
+            }
+
+            void updateGui() {
+                mGui.mElement->setEntityCount(mEntities.size());
+                mGui.mElement->setByteCount(getByteSize());
             }
 
             ~Archetype() = default;
@@ -469,6 +497,8 @@ namespace ggm {
 
                 destinationMappings.insert(entity.id(), destinationEntities.size());
                 destinationEntities.push(entity);
+
+                destinationArchetype.updateGui();
             }
 
             // Removing of the components from the sourceVector

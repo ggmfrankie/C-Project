@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <stdlib.h>
 
+#include "GuiColors.h"
 #include "Scrollbar.h"
 #include "Utils/Macros/Utils.h"
 
@@ -40,18 +41,20 @@ ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...) {
         .posMode = POS_RELATIVE,
         .childGap = settings.childGap,
         .padding = settings.padding,
-        .notSelectable = settings.notSelectable
+        .notSelectable = settings.notSelectable,
+        .name = settings.name
     });
 
     const ElementHandle panel = Element_new((ElementSettings){
         .invisible = true,
-        .notSelectable = true
+        .notSelectable = true,
+        .grow = true,
+        .useClipping = true
     },
         contentArea
     );
 
     const ElementHandle scrollbar = Scrollbar_new((ScrollbarSettings){
-        .pos = {},
         .railWidth = 10,
         .sliderHeight = 20,
         .onMove = ScrollArea_scrollbarCallback,
@@ -61,16 +64,16 @@ ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...) {
     });
 
     const ElementHandle frame = Element_new((ElementSettings){
-        .name = settings.name,
         .minWidth = settings.width,
         .minHeight = settings.height,
-        .useClipping = true,
         .color = settings.backgroundColor,
         .layoutDirection = LAYOUT_RIGHT,
         .cornerRadius = 5,
         .notSelectable = settings.notSelectable,
         .flexGrow = settings.flexGrow,
         .grow = settings.grow,
+        .childGap = 5,
+        .padding = {5,5,10,5}
     },
         scrollbar,
         panel
@@ -87,7 +90,7 @@ ScrollArea _ScrollArea_new(ScrollAreaSettings settings, ...) {
     scrollArea->elementData.ptr = data;
     scrollArea->elementData.destructor = free;
 
-    va_list args;
+    va_list args = {};
     va_start(args, settings);
 
     Element_addChildElements_vaList(contentArea, args);

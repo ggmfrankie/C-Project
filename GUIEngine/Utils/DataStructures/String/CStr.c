@@ -4,7 +4,6 @@
 
 #include "CStr.h"
 
-#include <assert.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +27,7 @@ static struct _StringHeader_* strAllocate(size_t capacity){
 
 #define strGetHead(s) (&((struct _StringHeader_*)(s))[-1])
 
-#define strAssert(str) do { assert((str) != nullptr); strAssertIsValid(str); } while(0)
+#define strAssert(str) do { ASSERT_((str) != nullptr); strAssertIsValid(str); } while(0)
 
 static void strAssertIsValid(const char* c){
     if (strGetHead(c)->_IDENTIFIER_ != IDENTIFIER)
@@ -38,7 +37,7 @@ static void strAssertIsValid(const char* c){
 static void strResize(Str* s, size_t newCapacity) {
     struct _StringHeader_* header    = strGetHead(*s);
     struct _StringHeader_* newHeader = realloc(header, sizeof(struct _StringHeader_) + newCapacity + 1);
-    assert(newHeader != nullptr);
+    ASSERT_(newHeader != nullptr);
 
     newHeader->capacity = newCapacity;
     newHeader->size = min(newCapacity, newHeader->size);
@@ -50,7 +49,7 @@ static void strResize(Str* s, size_t newCapacity) {
 
 Str strNew(size_t capacity) {
     struct _StringHeader_* header = strAllocate(capacity);
-    assert(header != nullptr);
+    ASSERT_(header != nullptr);
 
     char* data = (void*) (header+1);
 
@@ -60,17 +59,17 @@ Str strNew(size_t capacity) {
 }
 
 Str strNew_copy(const char *s) {
-    assert(s != nullptr);
+    ASSERT_(s != nullptr);
     const size_t len = strlen(s);
 
     return strNew_copyn(s, len);
 }
 
 Str strNew_copyn(const char *s, size_t count) {
-    assert(s != nullptr);
+    ASSERT_(s != nullptr);
 
     struct _StringHeader_* header = strAllocate(count);
-    assert(header != nullptr);
+    ASSERT_(header != nullptr);
 
     char* data = (void*) (header+1);
     memcpy(data, s, count);
@@ -134,7 +133,7 @@ Str strConcat(Str a, Str b) {
 
 
 static Str* _strSplit(const char* s, size_t len, char del) {
-    assert(s != nullptr);
+    ASSERT_(s != nullptr);
     Str* aOut = nullptr;
 
     const char* start = s;
@@ -165,7 +164,7 @@ Str* cstrSplit(const char* s, char del) {
 char strAt(Str s, size_t idx) {
     strAssert(s);
     const size_t len = strLen(s);
-    assert(len > idx);
+    ASSERT_(len > idx);
     return s[idx];
 }
 
@@ -194,7 +193,7 @@ bool strStartsWith(Str src, Str p) {
 }
 
 void strAppend(Str* s, char c){
-    assert(c != '\0');
+    ASSERT_(c != '\0');
     strAssert(*s);
     const size_t len = strLen(*s);
 
@@ -222,14 +221,14 @@ void strAppendAt(Str* s, char c, size_t idx) {
 }
 
 void strAppend_sprintfVa(Str* s, const char* fmt, va_list args) {
-    assert(fmt != nullptr);
+    ASSERT_(fmt != nullptr);
     strAssert(*s);
 
     va_list argsCopy;
     va_copy(argsCopy, args);
 
     const ssize_t len = vsnprintf(nullptr, 0, fmt, args);
-    va_end(args);
+
     if (len < 0) ERROR_("Could not parse formatstring");
 
     const size_t size = strGetHead(*s)->size;
@@ -237,7 +236,7 @@ void strAppend_sprintfVa(Str* s, const char* fmt, va_list args) {
 
     const size_t required = size + len;
 
-    if (required > capacity) strResize(s, required);
+    if (required + 1 > capacity) strResize(s, required);
 
     vsnprintf(*s + strGetHead(*s)->size, len+1, fmt, argsCopy);
     va_end(argsCopy);
@@ -304,7 +303,7 @@ const char* strEnd(Str s) {
 }
 
 Str cstrConcat(const char* a, const char* b) {
-    assert(a != nullptr && b != nullptr);
+    ASSERT_(a != nullptr && b != nullptr);
     const size_t lenA = strlen(a);
     const size_t lenB = strlen(b);
 
@@ -323,7 +322,7 @@ Str cstrConcat(const char* a, const char* b) {
 }
 
 void cstrbConcat(char *buff, size_t size, const char *a, const char *b) {
-    assert(a != nullptr && b != nullptr);
+    ASSERT_(a != nullptr && b != nullptr);
     const size_t lenA = strlen(a);
     const size_t lenB = strlen(b);
     const size_t total = lenA + lenB;
@@ -341,8 +340,8 @@ bool cstrEquals(const char* a, const char* b) {
     return (a == b || strcmp(a, b) == 0);
 }
 
-#define content(a, b) assert(strcmp(a, b) == 0)
-#define length(s, size) assert(strLen(s) == size)
+#define content(a, b) ASSERT_(strcmp(a, b) == 0)
+#define length(s, size) ASSERT_(strLen(s) == size)
 static void _strTest() {
     defer(strFree) Str a = strNew_copy("hassan");
     content(a, "hassan");

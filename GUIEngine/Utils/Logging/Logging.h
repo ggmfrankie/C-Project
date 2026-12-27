@@ -10,12 +10,12 @@ extern "C" {
 #include <stdio.h>
 #include "../Macros/Macros.h"
 
-#define ERROR_(fms, ...)   do {fprintf(stderr, "[ERROR] File: "   __FILE__ ":" STRINGIFY(__LINE__) "\n" fms "\n", ##__VA_ARGS__); exit(23);} while(0)
+#define ERROR_(fms, ...)   do {fprintf(stderr, "[ERROR] File: "   __FILE__ ":" STRINGIFY(__LINE__) "\n" fms "\n", ##__VA_ARGS__); __builtin_trap();} while(0)
 #define WARNING_(fms, ...) do {fprintf(stderr, "[WARNING] File: " __FILE__ ":" STRINGIFY(__LINE__) "\n" fms "\n", ##__VA_ARGS__);} while(0)
 #define TODO_(fms, ...)    do {fprintf(stderr, "[TODO] File: "    __FILE__ ":" STRINGIFY(__LINE__) "\n" fms "\n", ##__VA_ARGS__); exit(21);} while(0)
 #define INFO_(fms, ...) fprintf(stdout, "[INFO]: " fms "\n", ##__VA_ARGS__)
 
-#define ASSERT_(condition, ...) if(!(condition)) {ERROR_(#condition " -> " __VA_ARGS__);}
+#define ASSERT_(condition, ...) if(!(condition)) {ERROR_(#condition __VA_OPT__(" -> ") __VA_ARGS__);}
 
 #define LOG_NONE 0
 #define LOG_INFO 1

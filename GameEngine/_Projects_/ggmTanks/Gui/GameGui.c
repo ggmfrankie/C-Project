@@ -14,6 +14,8 @@
 #include "GUI/GuiElement/ElementTypes/Scrollbar.h"
 #include "GUI/GuiElement/ElementTypes/TextField.h"
 
+static ScrollArea archetypesScrollArea;
+
 static ElementHandle ggmTanks_simpleButton(const char* text, const char* name, bool (*onClick)(Element* element), const char* icon) {
     return Element_new((ElementSettings){
         .color = GUI_COLOR_GRAYSCALE(0.190),
@@ -46,8 +48,13 @@ static ElementHandle ggmTanks_simpleButton(const char* text, const char* name, b
     );
 }
 
-static ElementHandle ggmTanks_simpleDisplay(const char* text, const char* name) {
-    return Element_new((ElementSettings){
+typedef struct {
+    ElementHandle root;
+    ElementHandle text;
+} SimpleDisplay;
+
+static SimpleDisplay ggmTanks_simpleDisplay(const char* text, const char* name, Vec3f color) {
+    return ({ SimpleDisplay out; out.root = Element_new((ElementSettings){
         .color = GUI_COLOR_GRAYSCALE(0.190),
         .padding = {5, 5, 5, 5},
         .childGap = 5,
@@ -55,17 +62,17 @@ static ElementHandle ggmTanks_simpleDisplay(const char* text, const char* name) 
         .layoutDirection = LAYOUT_RIGHT,
         .transparency = .4
     },
-        Element_new((ElementSettings){
+        out.text = Element_new((ElementSettings){
             .color = GUI_COLOR_GRAYSCALE(0.230),
             .cornerRadius = 5,
-            .padding = {5,5,5,7},
             .text = text,
-            .textColor = GUI_COLOR_LIGHTGRAY1,
+            .textColor = color,
             .transparency = 1,
             .notSelectable = true,
             .name = name,
+            .textScale = .8f
         })
-    );
+    ); out;});
 }
 
 static ElementHandle ggmTanks_debugStats() {
@@ -77,8 +84,7 @@ static ElementHandle ggmTanks_debugStats() {
             .draggable = true,
             .posMode = POS_RELATIVE,
             .transparency = 0.10,
-            .pos = {400, 0},
-            .name = "debug_stats"
+            .pos = {400, 0}
         },
             Element_new((ElementSettings){
                 .transparency = 1.0,
@@ -87,7 +93,18 @@ static ElementHandle ggmTanks_debugStats() {
                 .notSelectable = true
             }),
 
-            ggmTanks_simpleDisplay("Active archetypes: 0", "archetype_counter")
+            ggmTanks_simpleDisplay("Active archetypes: 0", "archetype_counter", GUI_COLOR_LIGHTGRAY1).root,
+
+            (archetypesScrollArea = ScrollArea_new((ScrollAreaSettings){
+                .backgroundColor = GUI_COLOR_GRAYSCALE(0.230),
+                .width = 200,
+                .height = 300,
+                .padding = {0,5,5,5},
+                .childGap = 5,
+                .sliderColor = GUI_COLOR_LIGHTGRAY1,
+                .railColor = GUI_COLOR_GRAYSCALE(0.190),
+                .name = "debug_stats"
+            })).root
 
         );
 }
@@ -96,7 +113,7 @@ static ElementHandle ggmTanks_debugControls() {
     return Element_new((ElementSettings){
             .cornerRadius = 10,
             .color = GUI_COLOR_GRAYSCALE(0.130),
-            .childGap = 10,
+            .childGap = 5,
             .padding = {10, 10, 10, 10},
             .draggable = true,
             .posMode = POS_RELATIVE,
@@ -140,11 +157,10 @@ void ggmTanks_createDebugMenu(ElementHandle root) {
 }
 
 ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]) {
-    ElementHandle entityCounterHandle;
-    ScrollArea scrollArea;
+    SimpleDisplay entityCounterDisplay;
+    SimpleDisplay byteCounterDisplay;
 
     // TODO: fix ScrollArea
-
     const ElementHandle archetypeHandle = Element_new((ElementSettings){
             .cornerRadius = 10,
             .color = GUI_COLOR_GRAYSCALE(0.130),
@@ -160,15 +176,19 @@ ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char*
                 .notSelectable = true
             }),
 
-            entityCounterHandle = ggmTanks_simpleDisplay("Active elements: 0", nullptr)
-        );
+            (entityCounterDisplay = ggmTanks_simpleDisplay("Active elements: 0", nullptr, (Vec3f){.12,.45,.12})).root,
+            (byteCounterDisplay = ggmTanks_simpleDisplay("Byte Count: 0", nullptr, (Vec3f){.12,.45,.12})).root
+    );
 
     for (size_t i = 0; i < n; ++i) {
-        //ScrollArea_appendElement(&scrollArea, ggmTanks_simpleDisplay(componentNames[i], nullptr));
+        Element_addChildren(archetypeHandle,
+            ggmTanks_simpleDisplay(componentNames[i], nullptr, GUI_COLOR_LIGHTGRAY1).root
+        );
     }
 
     return (ArchetypeDisplayHandles){
         .root = archetypeHandle,
-        .entityCount = entityCounterHandle
+        .entityCount = entityCounterDisplay.text,
+        .byteCount = byteCounterDisplay.text
     };
 }

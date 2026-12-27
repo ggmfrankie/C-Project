@@ -28,7 +28,3 @@ namespace ggm {
         bool operator==(const GuiElement& other) const;
     };
 } // ggm
-
-#define GUI_ELEMENT_DEFAULTS(pName)\
-    pName(pName&& other) noexcept : GuiElement(std::move(other)) {}\
-    pName(const pName&) = delete;\

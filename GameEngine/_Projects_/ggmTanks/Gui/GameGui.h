@@ -13,6 +13,7 @@ void ggmTanks_createDebugMenu(ElementHandle root);
 typedef struct {
     ElementHandle root;
     ElementHandle entityCount;
+    ElementHandle byteCount;
 } ArchetypeDisplayHandles;
 
 ArchetypeDisplayHandles ggmTanks_createNewArchetypeDisplay(size_t n, const char* componentNames[]);

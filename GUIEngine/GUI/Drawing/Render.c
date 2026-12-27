@@ -316,7 +316,7 @@ void Render_drawGui(GuiState* guiState) {
     Shader_setUniform(&guiState->guiShader, "screenWidth", (float) guiState->screenWidth);
     Shader_setUniform(&guiState->guiShader, "screenHeight", (float) guiState->screenHeight);
 
-    //Warning: If gui requires less batches the old ones are not deleted
+    //Warning: If gui requires fewer batches the old ones are not deleted
     if (guiState->meshesDirty || true) {
         resetBatches(&accumulator);
 

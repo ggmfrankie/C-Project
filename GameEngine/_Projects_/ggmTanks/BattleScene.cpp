@@ -25,11 +25,17 @@ namespace ggmTanks {
 
         Test::testGui();
 
-        mComponentRegistry.createEntity(
-            MeshDataQuad{},
-            TextureLocation{"ERROR.png"},
-            Transformation{{100, 100}, {40, 20}}
-        );
+        auto testEntity = [this] {
+            mComponentRegistry.createEntity(
+                MeshDataQuad{},
+                TextureLocation{"ERROR.png"},
+                Transformation{{100, 100}, {40, 20}}
+            );
+        };
+
+        for (int i = 0; i < 5; ++i) {
+            testEntity();
+        }
 
         mComponentRegistry.createEntity(
             MeshDataQuad{},
