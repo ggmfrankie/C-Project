@@ -161,9 +161,10 @@ do {\
     for CArrayList_eachIdx(item, CONCAT(_localIdx, __LINE__), array) {\
         if (__VA_ARGS__) {\
             CArrayList_erase(array, CONCAT(_localIdx, __LINE__));\
-            break;\
+            goto CONCAT(_localOut, __LINE__);\
         }\
     }\
+    CONCAT(_localOut, __LINE__):\
 } while (0)
 
 
