@@ -4,8 +4,6 @@
 
 #include "GameGui.h"
 
-#include <assert.h>
-
 #include "GuiColors.h"
 
 #include "GUI/GuiElement/GuiElement.h"
@@ -84,7 +82,8 @@ static ElementHandle ggmTanks_debugStats() {
             .draggable = true,
             .posMode = POS_RELATIVE,
             .transparency = 0.10,
-            .pos = {400, 0}
+            .pos = {400, 0},
+            .name = "debug_main",
         },
             Element_new((ElementSettings){
                 .transparency = 1.0,
@@ -103,9 +102,8 @@ static ElementHandle ggmTanks_debugStats() {
                 .childGap = 5,
                 .sliderColor = GUI_COLOR_LIGHTGRAY1,
                 .railColor = GUI_COLOR_GRAYSCALE(0.190),
-                .name = "debug_stats"
+                .name = "debug_stats",
             })).root
-
         );
 }
 
@@ -128,6 +126,7 @@ static ElementHandle ggmTanks_debugControls() {
 
             ggmTanks_simpleButton("Toggle debug view", nullptr, ggmTanks_onClick_toggleDebugView, "Icons/DebugIcon.png"),
             ggmTanks_simpleButton("Reload Terrain", "terrain_reload", nullptr, "Icons/RefreshIcon.png"),
+            ggmTanks_simpleButton("Toggle Archetype Info", nullptr, ggmTanks_onClick_toggleArchetypeInfo, "Icons/ToggleIcon.png"),
             ggmTanks_simpleButton("Close Window", nullptr, ggmTanks_onClick_closeWindow, "Icons/WhiteX.png"),
 
             TextField_new((ElementSettings){

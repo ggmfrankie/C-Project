@@ -10,6 +10,7 @@ extern "C" {
 
 bool ggmTanks_onClick_closeWindow(Element*);
 bool ggmTanks_onClick_toggleDebugView(Element*);
+bool ggmTanks_onClick_toggleArchetypeInfo(Element*);
 
 #ifdef __cplusplus
 }
