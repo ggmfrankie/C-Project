@@ -12,7 +12,7 @@ typedef struct {
     union {
         const char* m;
         struct {
-            char _unused[7];
+            char _unused[sizeof(const char*)-1];
             uint8_t len;
         };
     };

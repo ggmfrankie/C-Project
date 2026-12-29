@@ -102,6 +102,8 @@ add_library(GUI STATIC
         Utils/DataStructures/CInlineStack.h
         Utils/DataStructures/CInlineStack.c
         GUI/GuiElement/ElementHandle.h
+        Utils/DataStructures/String/CStrView.c
+        Utils/DataStructures/String/CStrView.h
 )
 
 set_target_properties(GUI PROPERTIES LINKER_LANGUAGE C)
